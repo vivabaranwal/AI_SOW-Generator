@@ -6,20 +6,20 @@ Built using **FastAPI, Streamlit, LangGraph, and Google Gemini 2.5 Flash**, the 
 
 ---
 
-## 🚀 Key Features
+## Key Features
 
-- **💼 Brand Identity**: Polished Brainvire theme with custom animations and typography.
-- **☀️/🌙 Theme Switcher**: Instant Light & Dark mode rendering through dynamic CSS injection.
-- **🏥 Health Checks**: Integrated backend connectivity checking directly in the sidebar.
-- **📝 Real-time Validation**: Input checks for length and character counts before LLM submission.
-- **🎯 Structured Outputs**: Extraction of Project Name, Domain, Scope, Core Features, and Recommended Tech Stack.
-- **📋 Clipboard Integration**: Built-in one-click copy of JSON outputs.
-- **💾 Dual Exports**: One-click download of generated SOWs as formatted `.txt` files or structured `.json` datasets.
-- **📱 Responsive Layout**: Adapts automatically to desktop, tablet, and mobile browsers.
+- **Brand Identity**: Polished Brainvire theme with custom animations and typography.
+- **Theme Switcher**: Instant Light & Dark mode rendering through dynamic CSS injection.
+- **Health Checks**: Integrated backend connectivity checking directly in the sidebar.
+- **Real-time Validation**: Input checks for length and character counts before LLM submission.
+- **Structured Outputs**: Extraction of Project Name, Domain, Scope, Core Features, and Recommended Tech Stack.
+- **Clipboard Integration**: Built-in one-click copy of JSON outputs.
+- **Dual Exports**: One-click download of generated SOWs as formatted `.txt` files or structured `.json` datasets.
+- **Responsive Layout**: Adapts automatically to desktop, tablet, and mobile browsers.
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 aiSOW/
@@ -37,7 +37,7 @@ aiSOW/
 
 ---
 
-## ⚡ Quick Start
+## Quick Start
 
 ### 1. Configure the Environment
 Create a `.env` file in the root folder (using `.env.template` as a model) and fill in your credentials:
@@ -63,6 +63,6 @@ streamlit run frontend.py
 
 ---
 
-## 📖 Additional Documentation
+## Additional Documentation
 - [Setup Guide](file:///c:/Users/Viva/aiSOW/SETUP_GUIDE.md) - Complete virtual environment, dependency, and environment config instructions.
 - [Frontend Documentation](file:///c:/Users/Viva/aiSOW/FRONTEND_DOCUMENTATION.md) - Deep dive into CSS variables, theme toggling logic, validations, and responsive rendering grids.
