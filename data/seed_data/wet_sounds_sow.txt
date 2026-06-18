@@ -1,0 +1,420 @@
+STATEMENT OF WORK (SOW)
+Version No: 1.5
+Project Name: Wet Sounds (Shopify)
+Opportunity ID: 
+Phase I: B2C
+Project Start Date: 13th April 2026
+Project End Date: 29th June 2026Phase II: B2BProject Start Date: 6th July 2026
+Project End Date: 10th August 2026
+Project Objectives
+Pursuant to the Master Service Agreement dated 03/17/2026 between Wet Sounds and Brainvire Infotech INC (Brainvire), Brainvire executes this Statement of Work to identify the services that Brainvire shall provide to CLIENT; to set forth the professional fees that CLIENT agrees to pay Brainvire for the Services; and to set forth any additional terms and conditions concerning the services for purposes of this Statement of Work. The terms “Brainvire,” “Deliverables,” “CLIENT,” “Parties,” “Party,” “Services,” and “SOW” shall have the same definitions as those specified in the Master Services Agreement. This is a fixed fee scope of work. 
+Scope of Work
+Project Background & Opportunity
+Wet Sounds currently operates a fragmented digital ecosystem with B2C eCommerce on BigCommerce and content/marketing on HubSpot, resulting in disconnected user experiences and operational inefficiencies. Additionally, there is no dedicated B2B dealer portal—all wholesale operations are managed directly in NetSuite without a digital commerce layer.
+Following a comprehensive two-week discovery phase with key stakeholders, Brainvire identified the opportunity to consolidate content and commerce into a unified Shopify platform. This will deliver improved performance, streamlined operations, stronger SEO, and a cohesive customer experience for both B2C and B2B channels.
+To support Wet Sounds’ business timelines, the project will be delivered through two implementation phases:
+Implementation Phase  1 – B2C ExperienceFocused on launching the Shopify-based B2C storefront at the end of June. This phase includes content consolidation from HubSpot, full B2C commerce functionality, performance optimization, and all required integrations identified during discovery.
+The detailed scope for this implementation phase is documented in the referenced Technical/Functional Requirement Specification Documentation document below: 
+Implementation Phase 2 – B2B Dealer PortalFocused on introducing the B2B dealer portal as a subsequent wave, enabling dealer-specific catalogs, pricing, account management, wholesale ordering workflows, and NetSuite synchronization based on the defined scope.
+The detailed scope for this implementation phase is documented in the referenced Technical/Functional Requirement Specification Documentation document below:
+This discovery-driven, phased implementation approach ensures clarity of requirements, accelerated time-to-market for the B2C channel, and a scalable foundation for expanding into B2B digital commerce.
+Project Approach
+The project will be delivered using an agile, collaborative approach supported by Brainvire’s cross-functional team of UX strategists, business analysts, engineers, and quality assurance specialists. This approach focuses on close collaboration with the Wet Sounds team, iterative design validation, seamless system integration, and rigorous testing to ensure a high-quality and scalable Shopify solution.
+Both implementation phases — the B2C storefront and the B2B dealer portal — will follow the same structured delivery framework outlined below.
+Phase
+Description
+UX / UI Design
+This phase focuses on theme finalization and visual experience design. Brainvire will propose Shopify theme options, customize layouts where required, and present final UI designs for key pages and user journeys. All designs will be reviewed and approved by the Wet Sounds team before moving into development.
+Build & Integration
+This phase covers Shopify storefront setup, feature implementation, third-party app integrations, ERP synchronization (NetSuite via Patchworks), data migration, and overall system configuration. All B2C and B2B functionalities defined in scope will be developed and integrated during this phase.
+QA & Launch
+This phase includes comprehensive quality assurance testing across devices and browsers, validation of integrations and data flows, UAT support with the Wet Sounds team, and final production deployment. Post-launch stabilization support will also be provided to ensure a smooth go-live experience.
+Deliverables
+Workstream
+Activities 
+Deliverables 
+Integration Definition & Design Specification Document
+This phase will include finalization and documentation of:
+UX/UI & Design Specifications
+Final Shopify theme selection and customization approach
+Approved page layouts and responsive designs
+Annotated designs outlining user journeys and interactions
+The Brainvire Integration team, along with the support of the NetSuite and Patchworks teams, will document below : 
+Shopify - NetSuite Integration Documentation
+Source-to-destination mapping tables defining system responsibilities 
+The key output of the Integration Definition & Design Specification Document phase will be a PDF.
+Commerce Platform Development
+All build costs and timelines are based on the requirements outlined in the Tech Specification and Functional (SRS) documents. Any changes to these requirements may require a change order and could result in additional costs and revised timelines. 
+All build efforts, timelines, and implementation activities will be executed based on the approved TSD/FSD, Integration Definition & Design Specification Document, and finalized UX/UI designs for both implementation phases (B2C storefront and B2B dealer portal).
+Brainvire will follow industry-standard development best practices throughout the build phase, including:
+Secure and scalable coding standards
+Performance optimization and cross-browser compatibility
+The final build handoff package will include the final source versions of all created works, relevant documentation, and full source code.
+Brainvire will provide up to 6 hours of post-launch training to support rollout and internal adoption
+Development Environment Setup:
+Brainvire will collaborate with Wet Sounds to configure and maintain development, staging, and production environments.
+Necessary software tools, access permissions, and integration endpoints will be established to ensure smooth development and testing workflows.
+Client-Side Development:
+Brainvire will execute all front-end development activities, including Shopify theme customization, UI implementation, Liquid template updates, responsive behavior, and performance tuning.
+Third Party Connectors Setup & Configuration:
+Brainvire will implement all required backend configurations and integrations, including NetSuite ERP synchronization via Patchworks, payment gateways, tax systems, shipping workflows, and any additional enterprise integrations defined in the Technical & Functional Requirement Specification Documentations document.
+Deployment: At the conclusion of development, Brainvire will assist in the management of all deployment issues surrounding the launch.
+Fully configured and implemented Shopify B2C storefront aligned with approved UX/UI designs based on the selected theme.
+Fully implemented B2B dealer portal functionality using out-of-the-box Shopify B2B features and defined integrations
+Configured backend workflows and system settings within Shopify
+Completed enterprise integrations, including (but not limited to):
+NetSuite ERP synchronization via Patchworks
+Payment gateway configurations
+Tax and shipping rule setups
+Any additional integrations defined in the SRS (Tech & Functional Specification docs)
+Development environments established and configured (development, staging, and production)
+Tested and validated system functionality across browsers and devices
+Deployed a live production-ready Shopify platform for both implementation phases
+Final source code, configuration documentation, and integration setup details
+Go-live support during the launch phase to ensure smooth deployment
+Quality Assurance
+Throughout development, Brainvire engages in comprehensive quality assurance. This includes both testing within each development sprint and dedicated end-to-end testing at the conclusion of development. Activities & Assumptions:
+QA Matrix: Brainvire will develop a QA Matrix outlining all QA activities, as well as owners, for the duration of Quality Assurance.
+Test Plan Development: Brainvire will develop detailed test plans outlining all test flows and cases to be tested from a functionality perspective.
+QA Administration & Bug Tracking: Brainvire will do bug tracking in AZURE DevOps to control the workflow of all bug fixes from QA Analysts, Creatives, and the  CLIENT.
+Creative QA: The Brainvire Creative team will review all unique pages of the product to ensure that the finalized layouts match the site experience.
+Functional QA: The Brainvire QA team will run through all test plans, test flows, and cases. 
+User Acceptance Testing: After all testing is complete and all content is ready, Brainvire will perform user acceptance testing. During this phase, the CLIENT team will be able to test the fully functional product and identify last-minute high-priority issues they deem to be blockers that would prevent the launch. Issues identified as blockers will be evaluated and resolved as soon as possible. After successfully performing UAT, we will proceed with launch activities.
+The key output of the Quality Assurance phase will be: 
+Creative QA Validation Report (PDF) confirming alignment between approved UI/UX designs (based on theme) and the implemented storefront and dealer portal
+Functional QA Sign-off Report (PDF) validating that all system features, integrations, and workflows meet the defined requirements
+User Acceptance Testing (UAT) Sign-off Document (PDF) formally approved by Wet Sounds, confirming readiness for production deployment
+Go-Live Readiness & Final QA Checklist (PDF) summarizing final system validations across development, staging, and production environments
+Project Management
+Support from a dedicated CLIENT services and program management team who are familiar with and understand your business.
+Define and monitor project plan, schedule, and budget
+Regular progress updates and status meetings.
+Management of CLIENT communications.
+Arranging formal workshops, presentations, and other meetings.
+Documentation of decisions, next steps, and other relevant information from meetings.
+Internal team management
+Coordination with partners and subcontractors 
+Contact reports, inclusive of all meeting notes, decisions, and steps, will be sent following each external conversation ( delivered via email)
+Assumptions
+#
+Description
+1
+It is assumed that the Client will provide and maintain an active Shopify Plus plan, as Shopify B2B functionality is available only on Shopify Plus. Any change to the Shopify plan may impact scope, timelines, and feasibility.
+2
+It is assumed that both B2B and B2C experiences will be delivered on a single Shopify storefront and theme, with experience differentiation controlled through Shopify’s native B2B features. No separate B2B website or storefront will be created.
+3
+It is assumed that NetSuite integration will be managed via Patchworks, based on the existing standard connector. Any customization beyond the defined integration scope will require re-estimation.
+4
+Data will sync to HubSpot using the standard HubSpot app. Custom CRM workflows, automation, or scoring logic are not included as part of the scope.
+5
+All CMS pages and content will be managed using Shopify’s native CMS capabilities. Integration with any external CMS platform is not included in scope.
+6
+All third-party tools, apps, and integrations are subject to their respective technical limitations, APIs, SLAs, and licensing models. Brainvire is not responsible for third-party performance issues. Integration with third Party apps will fall under Brainvire’s scope.
+7
+It is assumed that the Client will:
+Provide timely access to Shopify Admin, integrations, and environments
+Procure and maintain all required third-party licenses and subscriptions
+Provide finalized product data, pricing, content, and legal documents
+Assign stakeholders for timely review, feedback, and approvals
+8
+Any requirement not explicitly documented in the approved SOW or supporting documents will be treated as out of scope and handled through a formal Change Request (CR) process.
+9
+Once approved, this SOW and its referenced documentation will supersede all prior discussions, emails, or documents unless formally amended.
+10
+All legal, compliance, and policy content (Terms, Privacy Policy, Dealer Agreements) will be provided by the Client. Brainvire does not provide legal validation.
+11
+It is assumed that development, staging, and production environments will be made available by the Client as required, along with necessary credentials and access.
+12
+Final project acceptance will be based on written confirmation from the Client that deliverables meet the documented requirements.
+13
+Any post-go-live enhancements, optimizations, or new features are not included and will be scoped separately (if required).
+14
+The website will support the English Language.
+15
+URL redirections will be implemented strictly based on Shopify’s native redirection capabilities and limitations.
+16
+Creation and management of 301 URL redirects will be handled by the client within Shopify. The project scope does not include defining, validating, or maintaining the redirect mappings.
+17
+Mark Tucker will be Brainvire’s main point of contact for this project. All stakeholder feedback will be consolidated by Mark Tucker before communicating with Brainvire. In the instance that Mark Tucker is unavailable to provide feedback and/or approvals, Wet Sounds has designated Savannah DiPaola as the backup.
+18
+All changes to the scope of this project must be reviewed and negotiated between Brainvire and the CLIENT. All approved changes to the scope will be documented as an addendum to this SOW. CLIENT and Brainvire must sign off and agree to the scheduling and budgetary impact before changes are executed.
+19
+If travel is required, this will be discussed with CLIENT and a change order will be executed to cover any additional costs.
+20
+All the required third-party tools will be purchased by CLIENT and Brainvire will incorporate those features being provided by them
+21
+Brainvire offshore team works Monday through Friday, 10 am to 7 pm IST.
+22
+The website will support browsers Google Chrome, Microsoft Edge, and Apple Safari, and will be responsive for the following resolutions:
+Desktop Displays
+Resolution Range: 1024×768 to 1920×1080
+Breakpoint: 1024px and above
+Target Viewports:
+Standard desktop: 1366×768, 1440×900, 1536×864
+Full HD: 1920×1080
+2K/QHD: 2560×1440
+Mobile Displays
+Resolution Range: 360×640 to 428×926
+Breakpoint: Up to 767px
+Target Devices:
+Small phones: 360×640, 375×667
+Standard phones: 390×844, 393×852
+Large phones: 414×896, 428×926
+23
+The website will be supported with browser compatibility as mentioned below: (This additionally depends on the theme supported browsers)
+Chrome: versions 131+ (Mobile & Desktop)
+Edge: versions 131+ (Mobile & Desktop)
+Safari: versions 17.2+ (iOS/iPadOS & macOS)
+24
+This SOW shall be governed by, and read with, the Master Services Agreement executed between the Parties. All terms of the MSA are deemed incorporated by reference. In the event of any inconsistency between the terms of the MSA and this SOW, the terms of the SOW shall prevail only with respect to the specific Services described herein; otherwise, the MSA shall control.
+25
+No amendment or modification of this SOW shall be valid unless made in writing and signed by authorized representatives of both Parties. No verbal statements shall be binding.
+26
+The Parties agree that the limitation of liability and indemnity provisions outlined in the MSA are fully incorporated into this SOW and apply to all Services and Deliverables described herein.
+27
+All intellectual property rights in Deliverables are governed exclusively by the MSA, and no additional rights are granted under this SOW.
+28
+Upon termination of this SOW, Client shall pay for all completed Services and accrued amounts. Intellectual property transfer shall occur only after full payment.
+29
+Client shall not withhold, delay, or set off payments under this SOW due to any dispute unrelated to the invoiced Services.
+30
+Any delay by Client in providing approvals, access, assets, credentials, or feedback shall automatically extend all related timelines on a day-for-day basis and relieve Brainvire from any delay-related breach.
+31
+Client warrants that all content, data, materials, and instructions provided to Brainvire comply with applicable laws and do not infringe third-party rights. Brainvire shall not be liable for any claims arising out of Client-provided materials.
+32
+Additional scope-specific assumptions are detailed in the respective Software Requirements Specification (SRS) documents for each implementation phase.
+33
+The Shopify–NetSuite integration will be implemented using the standard Patchworks blueprint (pre-built flows). Brainvire's scope is limited to configuring, mapping, and activating these native blueprint flows only. 
+34
+Any integration functionality not available as a native Patchworks blueprint flow or platform-native feature is excluded from Brainvire's fixed fee and requires a separate change order. 
+35
+Only the sync fields and data points exposed by the Patchworks Shopify and NetSuite connectors will be mapped. No custom API development, bespoke webhook engineering, or custom middleware scripts will be undertaken by Brainvire. 
+36
+The Patchworks subscription, licensing, and onboarding will be procured directly by Wet Sounds. Brainvire's role is implementation only; any Patchworks licensing fees, tier upgrades, or usage overages are outside Brainvire's cost. 
+37
+All NetSuite configuration required to support the Patchworks integration — including creating custom fields, configuring price levels, setting up B2B payment terms, and more — is the sole responsibility of Wet Sounds' NetSuite administrator or their NS partner. Brainvire will provide field specifications but will not perform NetSuite customization.
+38
+Wet Sounds will confirm and provide all NetSuite internal IDs required for integration mapping prior to the start of Patchworks configuration. Delays in providing these IDs will impact the project timeline. 
+39
+Wet Sounds' NetSuite SKU/item identifier field must align with the Patchworks blueprint default. If SKUs are stored in a different field, Wet Sounds' NetSuite team is responsible for ensuring field alignment or migration before integration setup. 
+40
+Any NetSuite role permission setup, integration record creation, or API access configuration is the client's responsibility.
+41
+Wet Sounds will engage Patchworks' implementation support team directly for onboarding, blueprint installation assistance, and any platform-level configuration questions. Brainvire will coordinate with Patchworks support but is not responsible for resolving platform bugs, connector outages, or blueprint limitations
+42
+Any Patchworks platform limitations, connector bugs, or missing blueprint functionality discovered during implementation will be escalated to Patchworks support by the client/ Brainvire. If a workaround requires custom development beyond the platform's native tools, it will be treated as out of scope and subject to a change order.
+43
+Patchworks blueprint flows are assumed to remain available and functionally consistent throughout the project duration. Brainvire bears no responsibility for Patchworks releasing breaking changes, deprecating flows, or altering connector behavior after the implementation has been configured and tested.
+44
+Data field mapping is limited to the fields available within Patchworks' standard Shopify and NetSuite connector endpoints. Fields not exposed by either connector's API — including any NetSuite custom record types not supported by the connector — are out of scope. 
+45
+All shipping method and payment method cross-reference mappings (Shopify → NetSuite) will be configured once during setup, based on values provided by the client. Future additions to shipping or payment methods in Shopify require the client to update cross-reference lookups in Patchworks directly; this is not covered by the Brainvire engagement. 
+46
+B2B price list syncing is supported natively by the Patchworks blueprint and will be configured as part of Phase 2. However, the assignment of catalogs to individual Shopify B2B company accounts is a manual process; automatic catalog-to-company assignment is out of scope unless natively supported by the blueprint at the time of implementation.
+47
+Wet Sounds is responsible for decommissioning the existing Celigo integration and managing any transition period overlap. Brainvire will not operate, maintain, or troubleshoot the legacy Celigo BigCommerce–NetSuite integration during or after the Patchworks implementation. 
+48
+User acceptance testing of all Patchworks integration flows requires Wet Sounds to provide a sandbox NetSuite environment with representative data.
+49
+The Patchworks blueprint includes native SuiteQL queries that replace the existing Celigo saved searches. Wet Sounds' NetSuite administrator is responsible for confirming that their NetSuite field structure aligns with Patchworks' standard data model. Any modifications to Patchworks' built-in queries required due to non-standard NetSuite configurations, custom fields, or custom record types are outside Brainvire's fixed-fee scope and subject to change order.
+Project Schedule
+A detailed project schedule will be finalized and shared during the first week of the project. The engagement will be executed across two implementation phases, each following a consistent delivery framework comprising UX/UI Design, Build & Integration, and QA & Launch phases.
+Implementation Phase 1 – B2C Storefront (Shopify Migration & Launch)
+The first implementation phase will focus on delivering the unified B2C Shopify storefront by migrating the existing BigCommerce eCommerce platform and HubSpot content experience into a single, modern Shopify-based solution.
+Proposed Timeline (Phase 1):
+Phase
+Duration
+UX / UI Design
+13 April 2026 – 24 April 2026
+Build & Integration
+24 April 2026 – 15 June 2026 
+QA & Launch
+15 June 2026 – 29 June 2026
+Implementation Phase 2 – B2B Dealer Portal
+The second implementation phase will focus on implementing the Shopify-native B2B dealer portal, enabling wholesale customers to manage accounts, access dealer pricing, and transact through Shopify integrated with NetSuite.
+Proposed Timeline (Phase 2):
+Phase
+Duration
+UX / UI Design
+6 July 2026 - 15 July 2026
+Build & Integration
+15 July 2026 - 3 August 2026
+QA & Launch
+3 August 2026 -  10 August 2026
+Note: The timelines provided are indicative and subject to finalization based on scope and design confirmation, dependency readiness, and review cycles. Any extension in approvals, content readiness, or scope changes may impact overall project timelines and associated costs.
+Schedule Assumptions:
+A detailed project schedule will be provided during the kickoff call, and specific dates will vary based on the time of signature.   
+Delays in MSA and SOW signature could impact the overall kickoff date and subsequent schedule due to team availability.
+If changes to timelines are required, parties will mutually agree to adjusted schedules and budgets accordingly.
+An extension to the schedule could have cost implications.
+Technical Stacks
+Core Platform: Shopify Plus– Unified B2C storefront and B2B dealer portal
+Project Team Structure
+Brainvire will deploy a dedicated cross-functional team with deep expertise in Shopify commerce platforms, enterprise integrations, UX strategy, and large-scale digital transformations. The team will collaboratively support both implementation phases (B2C storefront and B2B dealer portal) to ensure timely delivery, technical excellence, and business alignment.
+Role
+Responsibilities
+Principal / Engagement Lead
+Provides overall relationship oversight, strategic direction, and executive-level governance throughout the project lifecycle.
+UI Designer (Offshore)
+Executes detailed visual designs, responsive layouts, and Shopify theme customizations based on approved UX direction.
+Business Analyst (Offshore)
+Gathers requirements, documents functional specifications, integration flows, and ensures scope alignment.
+Project Manager (Onshore)
+Manages technical timelines, dependencies, risk mitigation, and coordination between development, integrations, and QA teams.
+Technical Project Manager (Offshore)
+Supports sprint execution, task coordination, daily progress tracking, and delivery reporting.
+Frontend Developers
+Implement Shopify theme customization, UI components, responsive experiences, performance optimizations, and customer-facing features.
+Backend & Integration Developers
+Handle platform configurations, Patchworks-NetSuite integrations, payment systems, tax/shipping tools, and third-party application connections.
+Technical Lead
+Leads development execution, code quality, deployment processes, and integration coordination across teams.
+Quality Assurance Analysts
+Execute functional testing, regression testing, integration testing, and support UAT to ensure a stable and high-quality launch.
+ Onshore Team Involvement
+The onshore Project Manager (PM) will be allocated 10 hours a week as part of this engagement.
+The PM will oversee and monitor the project throughout the execution phase.
+The onshore PMs’ working hours will be from 8:00 AM to 5:00 PM (Eastern Time).
+Project Dependencies
+Dependency
+Responsibility
+Impact of Delayed
+Timely sign-off on requirements, user flows, and scope documents
+Client
+Project timelines may be extended
+Active Shopify Plus plan with B2B enabled
+Client
+Project implementation cannot proceed
+Access to NetSuite and Patchworks Sandbox & Production environments
+Client
+Configuration and testing will be blocked
+Finalized product data for migration (SKUs, variants, images, metafields, etc.)
+Client
+Catalog setup and validation will be delayed
+B2B customers and catalog structures to be migrated
+Client
+Dealers and B2B users will not be able to view or purchase products
+HubSpot access and required API permissions
+Client / Third Party
+CRM integration timelines may be impacted
+ShipHawk platform access and configuration details
+Client / Third Party
+Shipping rules and fulfillment automation setup are delayed
+CMS page content (About Us, Policies, Landing Pages, etc.)
+Client
+Content publishing and go-live may be delayed
+Availability of stakeholders for UAT and approvals
+Client
+Go-live sign-off may be delayed
+Formal approvals for scope changes and enhancements
+Client
+Timeline and cost adjustments may be required
+Brand guidelines, UI references, design assets, Navigation menus, Recommended Sections to be presented on each page, Footer Links, Filters & Facets, Sitemap, and approved marketing content
+Client
+UI/UX finalization and frontend development timelines may be impacted
+Access credentials and permissions for all third-party integrations listed in the Integration Table (Feedonomics, Attentive, Route, TaxJar, Storepoint, Social Media Apps, Payment Providers, etc.)
+Client / Third Party
+Integration configuration, testing, and overall implementation may be delayed
+Project Risks 
+Risk
+Potential Impact
+Mitigation Strategy
+Owner
+Third-Party Vendor Dependencies (Patchworks, Feedonomics, and other integrations)
+Delayed responses, support issues, or configuration timelines from third-party providers may impact integration completion and overall project schedule
+Engage third-party teams early in the project, define clear timelines and responsibilities, schedule joint technical sessions, and maintain regular follow-ups to mitigate delays
+Client / Integration Team
+Heavy customization in the B2B setup
+May impact the cost and timelines
+Follow Shopify out of the box features for B2B (Dealer Portal)
+Client / Development Team
+Out of scope
+Implementation Phase 1 (B2C)
+Major UI/UX redesigns beyond the approved theme
+Headless commerce or decoupled frontend architecture
+AI-based product recommendations beyond standard Shopify features
+No other currencies other than AUD, EUR, CAD, KRW, and USD will be displayed.
+No other currency other than USD will be used for checkout.
+Content writing, copy creation, or marketing messaging
+Image creation, banners, or creative design assets
+SEO strategy, keyword research, or content optimization
+Automated RMA workflows
+Self-service return or exchange portals
+SLA-based ongoing support or monitoring
+Any feature or requirement not explicitly documented in the SOW
+Enhancements identified during development without an approved change request
+Integration of Clyde or XCover: Any setup, configuration, or implementation of Clyde or XCover is out of scope.
+Customer-Initiated Cancellation Flow: Any cancellation request flow initiated by customers through the website (including UI, backend logic, workflows, or automation) is out of scope
+Custom API-Based Integration between NetSuite and Shopify: End-to-end integration is limited to the standard NetSuite ↔ Shopify integration via the Patchworks connector.
+Custom API-Based Integration between Shopify and HubSpot: End-to-end integration is limited to the HubSpot-certified Shopify app included as part of the HubSpot plan.
+Quivers integration is currently considered out of scope. 
+Implementation Phase 2 (B2B)
+Any custom UI/UX development for the B2B dealer dashboard or My Account (Shopify default experience is considered in scope)
+Manual switching between B2B and B2C experiences
+Custom dealer approval workflows beyond Shopify’s native B2B approval process
+Automated or rule-based dealer approval logic
+Advanced user role permissions beyond Shopify B2B default roles
+Custom pricing logic outside Shopify B2B Price Lists
+Tiered pricing based on volume thresholds beyond native Shopify capabilities
+Dealer-specific merchandising rules not supported natively
+Credit limit enforcement or balance validation at checkout
+Manual invoice generation or accounting workflows within Shopify
+Custom NetSuite workflows beyond the defined integration scope
+Responsibilities
+Brainvire’s Responsibility
+Provide the proper team for the project development.
+Provide a dedicated project manager to handle the project.
+Timely delivery for all project milestones.
+CLIENT Responsibility
+CLIENT will provide any necessary credentials for any relevant tools, systems, or data integration service points. 
+CLIENT to provide feedback per the project plan presented at project kickoff.
+CLIENT to provide any third-party APIs that require integration with and will also own any associated costs for subscriptions.
+Professional Fees
+SOW includes two weeks of support post Go-Live for each phase.
+ Payment Terms
+Brainvire will invoice on the schedule outlined below, and the payment terms are NET 30.
+Invoices will be issued monthly / as per the milestone dues, and payable net 30 from the invoice date.
+Out-of-pocket expenses are only invoiced as charges occur and are payable net 30 from the invoice date. CLIENT shall reimburse Brainvire for all reasonable out-of-pocket expenses incurred by Brainvire and its personnel in connection with its performance of services. Brainvire will provide CLIENT with reasonably detailed invoices for such expenses.
+In exchange for the Services performed by Brainvire, as outlined in any SOW, CLIENT agrees to compensate Brainvire at the rates identified in the fee schedule outlined in this SOW. Unless set forth otherwise, Brainvire will invoice CLIENT monthly at the rates outlined in the SOW. CLIENT will pay all invoices within thirty (30) days of receipt thereof. Any undisputed amounts not paid within 30 days of receipt of invoice shall accrue interest at a rate of one percent per month or the maximum lawful rate, whichever is less. Any fees which have not been disputed in writing within thirty (30) days after invoice shall be deemed to be undisputed and immediately due and payable. If CLIENT fails to pay the fees within ten (10) days after the end of such 30-day period, Brainvire may, in its sole discretion, suspend without recourse any of its performance of the Services and other obligations hereunder immediately upon written notice to CLIENT, until all overdue fees are paid in full by CLIENT, or Brainvire and CLIENT agree in writing to resume their respective performance hereunder.
+Unless otherwise provided in the Agreement, CLIENT may, at its sole discretion, terminate this SOW at any time, for any reason, by providing thirty (30) days’ prior written notice to Brainvire, and shall only be responsible for goods or services performed or delivered and that are accepted before such effective date of termination.
+The amounts payable to Brainvire outlined in any SOW are exclusive of any sales or use taxes or similar governmental charges in the United States or abroad. CLIENT shall be responsible for payment of all such taxes or charges except for any taxes based solely on Brainvire’s net income.  If CLIENT is required to pay any taxes based on this section, CLIENT shall pay such taxes with no reduction or offset in the amounts payable to Brainvire.
+SOW Duration
+This SOW will be valid for 6 months from the date of signing or completion of deliverables, whichever is later, and a new SOW will be required to be signed to continue the services from Brainvire.
+Designated Party Representatives
+The Parties hereby designate the following persons as their Party Representatives:
+From Wet Sounds:
+Milestone approval - Mark Tucker, mark.tucker@wetsounds.com In the instance that Mark Tucker is unavailable, Savannah DiPaola (savannah.dipaola@wetsounds.com ) will provide secondary milestone approval.
+Invoice processing -  Primary, ap@wetsounds.com; cc Mark Tucker, mark.tucker@wetsounds.com
+From Brainvire:
+Project-related escalations - Kevin Yao, kevin.yao@brainvire.com
+Legal communication - legal@brainvire.com
+Account / Invoice related communications - bv.accounts@brainvire.com
+Warranty
+Developer warrants that, for a period of 30 days following Client’s written Acceptance, the Deliverables will substantially conform to the agreed specifications and be free from material defects in design and workmanship.
+Remedy
+Upon written notice of any defect during the warranty period, Developer shall, at no additional cost to Client, use commercially reasonable efforts to correct or replace the defective Deliverable so that it conforms to the specifications.
+If the Developer is unable to correct such defects within thirty (30) days of receiving notice, the Parties shall discuss and mutually agree on an appropriate resolution. Under no circumstances shall Developer be liable for any costs incurred by Client in engaging any third party for corrections, nor shall Developer provide any refund for services or Deliverables already rendered or accepted.
+Exclusions
+This warranty does not apply to defects or failures arising from:
+(a) unauthorized modifications or misuse by Client;
+(b) use of the Deliverables in a manner inconsistent with the documentation or intended purpose; or
+(c) failures or defects caused by third-party systems, software, or environments beyond Developer’s reasonable control.
+Limitation
+Except as expressly provided herein, Developer disclaims all other warranties, express or implied, including any implied warranties of merchantability or fitness for a particular purpose. Developer’s total liability under this warranty shall not exceed the total fees paid for the specific Deliverable giving rise to the claim. 
+ Acceptance of SOW
+Acceptance of Deliverables
+CLIENT will have five (5) days from receipt of the Deliverable or Work Product to confirm that any of the above Deliverables or Work Products is in an unacceptable condition.  
+The Deliverables or Work Product will be deemed accepted by Client, unless Client gives Brainvire written notice of the respect(s) in which the Deliverable or Work Product is not acceptable within five (5) days.  
+In such an event, Brainvire will have five (5) business days from receipt of such notice to make and submit to CLIENT a corrected Deliverable or Work Product, which will be subject to the acceptance procedure and time periods set forth above.
+Each deliverable will be reviewed and approved by the CLIENT based on the acceptance criteria defined in this SOW. 
+Requested revisions must be within the agreed-upon scope between the Service Provider and the client; any additional changes may require a Change Order.
+Brainvire Infotech Inc
+Wet Sounds Inc
+Signature
+Signature
+Print Name: Mr. Chintan Shah
+Print Name: Mr. Mark Tucker
+Title: CEO
+Title: Director of Marketing
+Date :  
+Date : 
