@@ -1,0 +1,1 @@
+The requirement is a web app for event registration. Users need to buy tickets, and we need an admin panel to manage everything. Please build this using ASP.NET Core MVC and MS SQL.

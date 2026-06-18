@@ -1,0 +1,1 @@
+We need to unify our B2C site and HubSpot content into a single Shopify Plus store. We also desperately need a B2B dealer portal that syncs wholesale orders directly with our NetSuite ERP via Patchworks.
