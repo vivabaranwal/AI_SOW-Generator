@@ -1,0 +1,229 @@
+[
+  {
+    "project_name": "Wet Sounds B2C/B2B Platform",
+    "domain": "eCommerce",
+    "tech_stack": [
+      "Shopify Plus",
+      "Patchworks",
+      "NetSuite"
+    ],
+    "core_features": [
+      "B2B Dealer Portal",
+      "NetSuite ERP Sync",
+      "Custom Pricing Lists"
+    ]
+  },
+  {
+    "project_name": "Enterprise HR Portal",
+    "domain": "Human Resources",
+    "tech_stack": [
+      "React.js",
+      "FastAPI",
+      "PostgreSQL"
+    ],
+    "core_features": [
+      "Employee Dashboard",
+      "PTO Tracking",
+      "Role-based Access"
+    ]
+  },
+  {
+    "project_name": "Event Registration System",
+    "domain": "Web App",
+    "tech_stack": [
+      "ASP.NET Core MVC",
+      "React",
+      "MS SQL"
+    ],
+    "core_features": [
+      "User Registration",
+      "Ticketing",
+      "Admin Management"
+    ]
+  },
+  {
+    "project_name": "Real-time Logistics Tracking System",
+    "domain": "Logistics",
+    "tech_stack": [
+      "ASP.NET Core Web API",
+      "SignalR",
+      "Entity Framework Core",
+      "PostgreSQL",
+      "React",
+      "Mapbox GL JS",
+      "Azure Kubernetes Service"
+    ],
+    "core_features": [
+      "Real-time vehicle tracking",
+      "Route optimization",
+      "Delivery status updates",
+      "Driver communication",
+      "Geofencing"
+    ]
+  },
+  {
+    "project_name": "AI-Powered Medical Diagnosis Assistant",
+    "domain": "Healthcare",
+    "tech_stack": [
+      "FastAPI",
+      "Python",
+      "PyTorch",
+      "Hugging Face Transformers (RAG)",
+      "PostgreSQL",
+      "React",
+      "Tailwind CSS",
+      "Docker"
+    ],
+    "core_features": [
+      "Symptom analysis",
+      "Differential diagnosis suggestions",
+      "Medical knowledge base RAG",
+      "Patient history integration",
+      "Secure data handling"
+    ]
+  },
+  {
+    "project_name": "Decentralized Finance (DeFi) Lending Platform",
+    "domain": "Finance",
+    "tech_stack": [
+      "Node.js (Express)",
+      "Solidity (Smart Contracts)",
+      "Web3.js",
+      "React",
+      "Ethers.js",
+      "PostgreSQL",
+      "Hardhat",
+      "AWS"
+    ],
+    "core_features": [
+      "Collateralized lending",
+      "Automated interest rates",
+      "Token staking",
+      "Secure wallet integration",
+      "Audit trails"
+    ]
+  },
+  {
+    "project_name": "E-commerce Platform with Personalized Recommendations",
+    "domain": "E-commerce",
+    "tech_stack": [
+      "Java (Spring Boot)",
+      "Kafka",
+      "Elasticsearch",
+      "MongoDB",
+      "React",
+      "Next.js",
+      "GCP (Cloud Run, BigQuery)"
+    ],
+    "core_features": [
+      "Product catalog management",
+      "Shopping cart",
+      "Secure payment gateway",
+      "Personalized recommendations (ML)",
+      "Order tracking",
+      "User reviews"
+    ]
+  },
+  {
+    "project_name": "Smart Home Automation Hub",
+    "domain": "IoT",
+    "tech_stack": [
+      "GoLang (Gin)",
+      "MQTT Broker",
+      "InfluxDB",
+      "Flutter",
+      "AWS IoT Core",
+      "Raspberry Pi OS"
+    ],
+    "core_features": [
+      "Device onboarding/management",
+      "Real-time sensor data visualization",
+      "Automation rules engine",
+      "Remote control",
+      "Push notifications"
+    ]
+  },
+  {
+    "project_name": "Online Learning Management System (LMS)",
+    "domain": "Education",
+    "tech_stack": [
+      "Python (Django)",
+      "Celery",
+      "PostgreSQL",
+      "Redis",
+      "React",
+      "Tailwind CSS",
+      "Docker",
+      "DigitalOcean"
+    ],
+    "core_features": [
+      "Course creation/management",
+      "Student enrollment",
+      "Assignment submission",
+      "Grading system",
+      "Discussion forums",
+      "Progress tracking"
+    ]
+  },
+  {
+    "project_name": "CRM for Small Businesses",
+    "domain": "Business Management",
+    "tech_stack": [
+      "PHP (Laravel)",
+      "MySQL",
+      "Vue.js",
+      "Inertia.js",
+      "AWS EC2"
+    ],
+    "core_features": [
+      "Contact management",
+      "Lead tracking",
+      "Sales pipeline",
+      "Task management",
+      "Reporting & analytics",
+      "Email integration"
+    ]
+  },
+  {
+    "project_name": "Food Delivery Mobile App",
+    "domain": "On-demand Services",
+    "tech_stack": [
+      "Node.js (NestJS)",
+      "MongoDB",
+      "GraphQL",
+      "Flutter",
+      "React (Admin Panel)",
+      "Google Maps API",
+      "Stripe"
+    ],
+    "core_features": [
+      "Restaurant listing",
+      "Menu browsing",
+      "Order placement",
+      "Real-time order tracking",
+      "Payment processing",
+      "Delivery driver management"
+    ]
+  },
+  {
+    "project_name": "Enterprise Document Management System",
+    "domain": "Enterprise Software",
+    "tech_stack": [
+      "ASP.NET Core Web API",
+      "Azure Blob Storage",
+      "Azure Cognitive Search",
+      "Entity Framework Core",
+      "SQL Server",
+      "Angular",
+      "Azure AD B2C"
+    ],
+    "core_features": [
+      "Document upload/versioning",
+      "Full-text search",
+      "Access control",
+      "Workflow automation",
+      "Audit logs",
+      "Secure sharing"
+    ]
+  }
+]
