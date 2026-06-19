@@ -2,7 +2,7 @@
 
 An enterprise-grade, AI-powered **Statement of Work (SOW) Generator** that converts meeting transcripts and discussions into professional, structured SOW documents in seconds.
 
-Built using **FastAPI, Streamlit, LangGraph, and Google Gemini 2.5 Flash**, the system leverages vector retrieval (Pinecone) of historical company projects to recommend domain-aligned technology stacks.
+Built using **FastAPI, Streamlit, LangGraph, the system leverages vector retrieval (Pinecone) of historical company projects to recommend domain-aligned technology stacks.
 
 ---
 
