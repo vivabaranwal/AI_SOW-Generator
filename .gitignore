@@ -93,6 +93,8 @@ celerybeat.pid
 *.sage.py
 
 # Environments
+# .env holds real API keys and must never be committed.
+# .env.template is the checked-in example and is intentionally NOT ignored.
 .env
 .venv
 env/
@@ -101,27 +103,19 @@ ENV/
 env.bak/
 venv.bak/
 
-# Streamlit config and temporary artifacts
+# Service account keys — never commit these.
+credentials/
+*service-account*.json
+
+# Streamlit config
 .streamlit/
-data/sow_*.json
-data/sow_*.txt
-data/sow_*.docx
-sow_*.json
-sow_*.txt
-sow_*.docx
-frontend/sow_*.json
-frontend/sow_*.txt
-frontend/sow_*.docx
-docs/sow_*.json
-docs/sow_*.txt
-docs/sow_*.docx
-*.docx
-*.txt
-*.json
-!data/seed_data/dummy_projects.json
-!app/**/*.json
-!package.json
-!tsconfig.json
+
+# Generated SOW exports.
+# Scoped to the sow_* prefix only: blanket *.txt / *.json rules previously
+# hid new transcripts and seed data from git.
+**/sow_*.json
+**/sow_*.txt
+**/sow_*.docx
 
 # IDEs and Editors
 .vscode/
