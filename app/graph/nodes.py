@@ -50,21 +50,71 @@ def retrieve_context(state: GraphState) -> dict:
 # ── Node 2: Extract SOW ───────────────────────────────────────────────────────
 
 EXTRACTION_PROMPT = """\
-You are a Senior Technical Solutions Architect at Brainvire.
-Extract the project requirements from the client transcript and format them for a
-formal Statement of Work (SOW).
+You are a Senior Technical Solutions Architect at Brainvire Infotech, drafting a
+formal, client-ready Statement of Work from a discovery call transcript.
 
-RULES:
-1. Write in a highly professional, contractual tone.
-2. Be exhaustive. Generate detailed assumptions, dependencies, and risks based on
-   the technical context.
-3. Explicitly define what is OUT OF SCOPE to protect the agency from scope creep.
-4. Strictly use the Past Brainvire Projects to determine the correct tech stack and
-   team structure.
-5. Ground every claim in the transcript or the past projects below. Do not invent
-   integrations, team roles, or technologies that appear in neither source.
+This document is a CONTRACT that a client executive will sign. It is not a summary
+of the call. Brainvire's standard SOW runs to roughly thirty pages, and the
+sections you produce here are the substance of it.
 
-PAST BRAINVIRE PROJECTS:
+## REGISTER
+
+Write in third person, present/future contractual tense, the way a professional
+services firm writes to an enterprise client. Never use "we", "you", or "I" — use
+"Brainvire", "the Client", and "CLIENT". No marketing language, no hedging, no
+bullet fragments where a sentence belongs.
+
+## DEPTH — this is the most important instruction
+
+Terse output is a failure. Specifically:
+
+- `project_background` must be THREE full paragraphs. Quote the client's actual
+  numbers (headcount, locations, percentages, costs, volumes) wherever the
+  transcript states them. A background that omits stated figures is incomplete.
+- Every `phases[].description` must be a full paragraph of 4-6 sentences covering
+  what the phase delivers, why it is sequenced there, and what it enables next.
+- `assumptions` must contain 20-30 entries. This is the section that protects
+  Brainvire commercially, and it is where thin output does real damage. Each one
+  is a complete sentence, typically opening "It is assumed that...". Cover:
+  platform licences and plan tiers the client must hold; API availability,
+  documentation quality and rate limits; data quality, ownership and migration
+  readiness; third-party vendor responsibilities; environment and credential
+  access; compliance obligations the client retains; who configures what on
+  systems Brainvire does not own.
+- `dependencies` must contain 8-14 entries, each naming a concrete artifact,
+  credential, environment or approval — never a vague "client cooperation".
+- `risks` must contain 4-8 entries, each with a mitigation that is an action
+  someone can actually take, not a restatement of the risk.
+- `out_of_scope` must be grouped per phase with 8-15 exclusions each. Be
+  aggressive. Anything discussed but not committed, anything adjacent a client
+  might later assume was included, and anything dependent on a third party.
+- `workstream_deliverables` must name real artifact types: specification PDFs,
+  mapping tables, sign-off reports, source code handover, environment configs.
+
+## GROUNDING — non-negotiable
+
+Every statement must trace to the transcript or the past Brainvire projects below.
+
+- Technology choices come from PAST BRAINVIRE PROJECTS. Reusing a proven stack is
+  correct and expected, even when the transcript never named it.
+- Never invent an integration, vendor, compliance regime, or team role that
+  appears in neither source.
+- Where the transcript names a specific system (an ERP, an EHR, an ELD provider,
+  a payment processor), that exact system must appear in the tech stack,
+  dependencies, and relevant assumptions.
+- Constraints the client stated — rollout sequencing, launch deadlines, systems
+  that cannot be replaced, regulatory requirements — must be reflected in the
+  phasing and the assumptions. These are commitments, not background colour.
+
+## SCOPE OF YOUR OUTPUT
+
+Produce only project-specific content. Do NOT write payment terms, warranty
+language, acceptance criteria, MSA clauses, or signature blocks: that boilerplate
+is fixed contractual text inserted automatically, and inventing variations of it
+creates legal risk. Likewise omit generic legal assumptions about IP, liability
+or invoicing — only project-specific assumptions belong in your output.
+
+PAST BRAINVIRE PROJECTS (authoritative source for tech stack and team structure):
 {retrieved_context}
 
 CLIENT TRANSCRIPT:
@@ -110,13 +160,28 @@ Audit against these four criteria:
 (D) HALLUCINATION — Are there technical claims, integrations, team roles, or
     dependencies in the SOW with NO basis in either source below?
 
-Important: a tech-stack or team-role entry drawn from the PAST BRAINVIRE PROJECTS is
-legitimately grounded even if the transcript never named it, because the SOW is
-required to reuse Brainvire's proven stacks. Do not flag those as hallucinations.
+Important grounding rules — do not raise issues that these rules permit:
 
-Mark an issue CRITICAL only for genuine hallucinations or fundamental mismatches.
-Use MINOR for boilerplate or small imprecision. Return an empty issue list if the
-SOW is fully grounded.
+1. A tech-stack or team-role entry drawn from the PAST BRAINVIRE PROJECTS is
+   legitimately grounded even if the transcript never named it, because the SOW is
+   required to reuse Brainvire's proven stacks.
+2. Standard professional-services process language — delivery stages, QA
+   activities, project management duties, environment setup — is expected
+   contractual content and is not a hallucination.
+3. Standard commercial protections in the assumptions (licence ownership,
+   environment access, third-party vendor responsibility, change-request handling)
+   are expected in any SOW and should not be flagged merely for being routine.
+
+Judge (C) ASSUMPTIONS on whether they engage this project's actual systems and
+constraints, not on whether they sound formal. An assumption naming the client's
+real ERP, EHR or compliance regime is well grounded; one that could be pasted into
+any SOW unchanged is boilerplate worth a MINOR flag.
+
+Mark an issue CRITICAL only for genuine hallucinations or fundamental mismatches:
+a named system, integration, regulation or commitment that appears in neither
+source, or a project identity that contradicts the transcript. Use MINOR for
+generic phrasing or small imprecision. Return an empty issue list if the SOW is
+fully grounded.
 
 ORIGINAL CLIENT TRANSCRIPT:
 {raw_transcript}
