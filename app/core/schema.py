@@ -1,10 +1,35 @@
 from pydantic import BaseModel, Field
-from typing import List
+from typing import List, Literal
 
 class ImplementationPhase(BaseModel):
     phase_name: str
     description: str
     estimated_duration: str
+
+class ValidationIssue(BaseModel):
+    """A single fact-checking finding raised against the generated SOW."""
+    criterion: Literal["IDENTITY", "SCOPE", "ASSUMPTIONS", "HALLUCINATION"] = Field(
+        description="Which of the four audit criteria this issue falls under."
+    )
+    severity: Literal["CRITICAL", "MINOR"] = Field(
+        description=(
+            "CRITICAL if the SOW states something with no basis in the transcript or "
+            "the retrieved projects (a hallucination or a fundamental mismatch). "
+            "MINOR for generic boilerplate or small imprecision."
+        )
+    )
+    field: str = Field(description="The SOW field the issue applies to, e.g. 'tech_stack'.")
+    detail: str = Field(description="One sentence describing exactly what is wrong.")
+
+
+class ValidationReport(BaseModel):
+    """Structured output of the fact-checking validator node."""
+    issues: List[ValidationIssue] = Field(
+        default_factory=list,
+        description="Every issue found. Use an empty list if the SOW is fully grounded.",
+    )
+    summary: str = Field(description="One sentence overall verdict.")
+
 
 class SOWExtraction(BaseModel):
     project_name: str
