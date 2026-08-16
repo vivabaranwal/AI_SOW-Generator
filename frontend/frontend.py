@@ -637,12 +637,59 @@ def format_phases_html(phases):
         """
     return html
 
+def render_validation_banner(response_json: Dict[str, Any]):
+    """Surface the validator agent's verdict above the generated SOW.
+
+    A SOW that failed fact-checking must never look the same as one that passed.
+    """
+    if not isinstance(response_json, dict):
+        return
+
+    passed = response_json.get("validation_passed")
+    notes = response_json.get("validation_notes") or ""
+    issues = response_json.get("validation_issues") or []
+    skipped = response_json.get("validation_skipped")
+
+    if skipped:
+        st.warning(
+            "**Not fact-checked** — the validator agent failed to run, so this SOW "
+            "has not been verified against the transcript. Review it manually.\n\n"
+            f"{notes}"
+        )
+    elif passed is False:
+        st.error(
+            "**Validation failed** — the validator agent found claims that are not "
+            "grounded in the transcript or past projects. Do not send this to a client "
+            "without review."
+        )
+    elif passed is True:
+        st.success("**Validated** — no critical grounding issues found.")
+
+    if issues:
+        with st.expander(f"Validator findings ({len(issues)})", expanded=passed is False):
+            for issue in issues:
+                if not isinstance(issue, dict):
+                    st.markdown(f"- {issue}")
+                    continue
+                severity = issue.get("severity", "MINOR")
+                marker = "🛑" if severity == "CRITICAL" else "⚠️"
+                st.markdown(
+                    f"{marker} **{severity} · {issue.get('criterion', '')}** — "
+                    f"`{issue.get('field', '')}`  \n{issue.get('detail', '')}"
+                )
+    elif notes and passed is True:
+        with st.expander("Validator report", expanded=False):
+            st.markdown(notes)
+
+
 def render_output_section():
     if not st.session_state.generated_sow:
         return
         
     sow_data = extract_sow_details(st.session_state.generated_sow)
-    
+
+    render_validation_banner(st.session_state.generated_sow)
+
     col1, col2 = st.columns(2)
     with col1:
         st.markdown(make_detail_card("PROJECT NAME", sow_data["project_name"]), unsafe_allow_html=True)
@@ -667,9 +714,12 @@ def render_output_section():
         st.markdown(make_detail_card("DEPENDENCIES", format_list_html(sow_data["dependencies"])), unsafe_allow_html=True)
         st.markdown(make_detail_card("RISKS", format_list_html(sow_data["risks"])), unsafe_allow_html=True)
         
+    # Serialized once here so the export buttons below do not depend on the
+    # expander block having executed.
+    raw_json = json.dumps(st.session_state.generated_sow, indent=2)
+
     # JSON Expander & Copy Button
     with st.expander("Raw API Response", expanded=False):
-        raw_json = json.dumps(st.session_state.generated_sow, indent=2)
         st.markdown(f"""
         <textarea id="json-clipboard-buffer" style="position: absolute; left: -9999px;">{raw_json}</textarea>
         <button onclick="navigator.clipboard.writeText(document.getElementById('json-clipboard-buffer').value)" class="custom-copy-btn">📋 Copy JSON Response</button>
@@ -760,7 +810,9 @@ def main():
                     st.session_state.generated_sow = resp
                     st.session_state.sow_counter += 1
                     st.session_state.last_sow_time = datetime.now().strftime("%H:%M:%S")
-                    st.balloons()
+                    # Only celebrate a SOW that actually passed fact-checking.
+                    if resp.get("validation_passed") and not resp.get("validation_skipped"):
+                        st.balloons()
                     
     if st.session_state.validation_error:
         st.warning(st.session_state.validation_error)
