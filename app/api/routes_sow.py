@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 from app.services.sow_service import (
     MAX_TRANSCRIPT_CHARS,
     MIN_TRANSCRIPT_CHARS,
+    QuotaExceededError,
     generate_sow,
 )
 
@@ -41,6 +42,9 @@ async def generate_sow_endpoint(request: TranscriptRequest):
 
     try:
         result = generate_sow(transcript)
+    except QuotaExceededError as exc:
+        # 429 rather than 500: this is a rate limit, not a server fault.
+        raise HTTPException(status_code=429, detail=str(exc)) from exc
     except Exception as exc:
         logger.exception("Pipeline execution failed")
         raise HTTPException(
