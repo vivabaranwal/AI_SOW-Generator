@@ -27,7 +27,12 @@ from app.services.chat_service import (
     post_message_to_space,
     verify_chat_request,
 )
-from app.services.sow_service import MAX_TRANSCRIPT_CHARS, MIN_TRANSCRIPT_CHARS, generate_sow
+from app.services.sow_service import (
+    MAX_TRANSCRIPT_CHARS,
+    MIN_TRANSCRIPT_CHARS,
+    QuotaExceededError,
+    generate_sow,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -49,6 +54,9 @@ def _generate_and_post(transcript: str, space_name: str, thread_name: str | None
             validation_issues=result["validation_issues"],
             validation_skipped=result["validation_skipped"],
         )
+    except QuotaExceededError as exc:
+        logger.warning("Async SOW generation hit the Gemini quota")
+        message = build_text_response(f"🚦 {exc}")
     except Exception as exc:
         logger.exception("Async SOW generation failed")
         message = build_text_response(f"Sorry — SOW generation failed: {exc}")
