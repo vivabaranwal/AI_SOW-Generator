@@ -593,17 +593,27 @@ def extract_sow_details(response_json: Dict[str, Any]) -> Dict[str, Any]:
 def call_generate_sow_api(transcript, api_url):
     url = f"{api_url.rstrip('/')}/api/generate-sow"
     try:
-        res = requests.post(url, json={"transcript": transcript}, timeout=60.0)
+        # Generation runs two LLM calls and regularly exceeds 60s on long
+        # transcripts, so the client must wait longer than the pipeline takes.
+        res = requests.post(url, json={"transcript": transcript}, timeout=180.0)
         if res.status_code == 200:
             return res.json()
+
+        try:
+            err = res.json().get("detail", "Backend error")
+        except Exception:
+            err = res.text
+
+        if res.status_code == 429:
+            # Quota exhaustion is not a bug — say so plainly.
+            st.session_state.last_error = f"🚦 Gemini API quota reached\n\n{err}"
         else:
-            try:
-                err = res.json().get("detail", "Backend error")
-            except:
-                err = res.text
             st.session_state.last_error = f"❌ Backend Error (HTTP {res.status_code}): {err}"
     except requests.exceptions.Timeout:
-        st.session_state.last_error = "⏱️ Request timed out. The backend took too long to respond. Please try again."
+        st.session_state.last_error = (
+            "⏱️ Request timed out after 3 minutes. The backend is still running — "
+            "check the server log to see whether generation completed."
+        )
     except requests.exceptions.ConnectionError:
         st.session_state.last_error = f"🔌 Connection Error: Cannot reach the backend at {api_url}. Please check if it's running."
     except Exception as e:
