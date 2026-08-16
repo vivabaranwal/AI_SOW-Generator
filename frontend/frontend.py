@@ -576,19 +576,25 @@ def extract_sow_details(response_json: Dict[str, Any]) -> Dict[str, Any]:
     elif not isinstance(tech_stack, list):
         tech_stack = []
 
-    return {
+    # Start from the raw SOW so the richer nested sections (workstreams,
+    # delivery stages, structured dependency/risk tables) survive into the
+    # document exporters, then normalise the fields the UI renders directly.
+    result = dict(sow_data)
+    result.update({
         "project_name": sow_data.get("project_name", "N/A"),
+        "client_name": sow_data.get("client_name", "CLIENT"),
         "domain": sow_data.get("domain", "N/A"),
         "project_background": sow_data.get("project_background", ""),
         "phases": phases,
         "deliverables": _safe_list("deliverables"),
         "assumptions": _safe_list("assumptions"),
         "tech_stack": tech_stack,
-        "team_structure": _safe_list("team_structure"),
-        "dependencies": _safe_list("dependencies"),
-        "risks": _safe_list("risks"),
-        "out_of_scope": _safe_list("out_of_scope")
-    }
+        "team_structure": sow_data.get("team_structure") or [],
+        "dependencies": sow_data.get("dependencies") or [],
+        "risks": sow_data.get("risks") or [],
+        "out_of_scope": sow_data.get("out_of_scope") or [],
+    })
+    return result
 
 def call_generate_sow_api(transcript, api_url):
     url = f"{api_url.rstrip('/')}/api/generate-sow"
@@ -628,10 +634,40 @@ def make_detail_card(title, content):
     </div>
     """
 
+def _item_to_html(x):
+    """Render a list entry that may be a plain string or a structured row."""
+    if not isinstance(x, dict):
+        return str(x)
+
+    # Team role
+    if "role" in x:
+        return f"<strong>{x.get('role','')}</strong> — {x.get('responsibilities','')}"
+    # Dependency
+    if "dependency" in x:
+        return (
+            f"<strong>{x.get('dependency','')}</strong><br/>"
+            f"<em>{x.get('responsibility','Client')}</em> · "
+            f"{x.get('impact_if_delayed','')}"
+        )
+    # Risk
+    if "risk" in x:
+        return (
+            f"<strong>{x.get('risk','')}</strong><br/>"
+            f"Impact: {x.get('potential_impact','')}<br/>"
+            f"Mitigation: {x.get('mitigation_strategy','')}<br/>"
+            f"<em>Owner: {x.get('owner','')}</em>"
+        )
+    # Out-of-scope group
+    if "phase_name" in x and "exclusions" in x:
+        inner = "".join(f"<li>{e}</li>" for e in x.get("exclusions", []))
+        return f"<strong>{x['phase_name']}</strong><ul>{inner}</ul>"
+    return str(x)
+
+
 def format_list_html(items):
     if not items:
         return "None"
-    lis = "".join([f"<li class='sow-list-item'>{x}</li>" for x in items])
+    lis = "".join([f"<li class='sow-list-item'>{_item_to_html(x)}</li>" for x in items])
     return f"<ul style='margin-top: 0.5rem;'>{lis}</ul>"
 
 def format_phases_html(phases):
