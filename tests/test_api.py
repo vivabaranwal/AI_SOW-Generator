@@ -175,3 +175,18 @@ def test_chat_reports_pipeline_failure_as_message(client):
         )
     assert res.status_code == 200
     assert "failed" in res.json()["text"].lower()
+
+
+def test_generate_sow_reports_quota_as_429(client):
+    """Quota exhaustion is a rate limit, not a server fault, and the message
+    must say so rather than surfacing as a generic timeout or 500."""
+    from app.services.sow_service import QuotaExceededError
+
+    with patch(
+        "app.api.routes_sow.generate_sow",
+        side_effect=QuotaExceededError("daily quota reached"),
+    ):
+        res = client.post("/api/generate-sow", json={"transcript": VALID_TRANSCRIPT})
+
+    assert res.status_code == 429
+    assert "quota" in res.json()["detail"].lower()
