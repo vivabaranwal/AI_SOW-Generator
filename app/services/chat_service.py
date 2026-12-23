@@ -11,6 +11,7 @@ driving the bot and burning API quota.
 
 from __future__ import annotations
 
+import html
 import logging
 import os
 from typing import Any
@@ -111,7 +112,9 @@ def parse_command(message_text: str, bot_name: str = "") -> str:
 
 def _truncate(text: str, limit: int = MAX_FIELD_CHARS) -> str:
     text = (text or "").strip()
-    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+    text = text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+    # Chat cards render a subset of HTML, and this text comes from the model.
+    return html.escape(text, quote=False)
 
 
 def _bullet_widget(items: list, label: str) -> dict | None:
@@ -168,8 +171,8 @@ def build_sow_card(
         for p in phases[:MAX_ITEMS_PER_SECTION]:
             if isinstance(p, dict):
                 phase_lines.append(
-                    f"• <b>{p.get('phase_name', 'Phase')}</b> "
-                    f"({p.get('estimated_duration', 'TBD')})<br>"
+                    f"• <b>{_truncate(str(p.get('phase_name', 'Phase')), 200)}</b> "
+                    f"({_truncate(str(p.get('estimated_duration', 'TBD')), 100)})<br>"
                     f"{_truncate(str(p.get('description', '')), 220)}"
                 )
         if phase_lines:
