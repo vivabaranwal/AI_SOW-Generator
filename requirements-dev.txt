@@ -1,0 +1,5 @@
+# Everything for local work: API, frontend, tests and the optional ngrok tunnel.
+-r requirements.txt
+-r frontend/requirements.txt
+pytest==9.2.0
+pyngrok==9.1.5
