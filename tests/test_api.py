@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 
 os.environ.setdefault("ENABLE_NGROK", "false")
 os.environ.setdefault("GOOGLE_CHAT_VERIFY", "false")
+os.environ.setdefault("CHAT_BOT_ENABLED", "true")
 
 from app.main import app  # noqa: E402
 
