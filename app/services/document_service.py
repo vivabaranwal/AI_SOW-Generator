@@ -10,6 +10,7 @@ verbatim from the boilerplate module and is never model-generated.
 """
 
 import io
+import re
 from datetime import datetime
 
 from docx import Document
@@ -22,6 +23,21 @@ from app.core import boilerplate as bp
 
 BRAND_HEX = "1F4E79"
 BRAND_RGB = RGBColor(31, 78, 121)
+
+
+# Characters XML 1.0 forbids; python-docx raises on them.
+_XML_ILLEGAL = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
+
+
+def _clean(value):
+    """Recursively strip characters that cannot be stored in a .docx file."""
+    if isinstance(value, str):
+        return _XML_ILLEGAL.sub("", value)
+    if isinstance(value, list):
+        return [_clean(v) for v in value]
+    if isinstance(value, dict):
+        return {k: _clean(v) for k, v in value.items()}
+    return value
 
 
 # ── Normalisation ─────────────────────────────────────────────────────────────
@@ -296,7 +312,7 @@ def generate_plaintext_sow(sow_data: dict) -> str:
 
 def generate_docx_sow(sow_data: dict) -> bytes:
     """Generate a formal Brainvire-format Statement of Work as DOCX bytes."""
-    d = sow_data or {}
+    d = _clean(sow_data or {})
     client = d.get("client_name") or "CLIENT"
 
     doc = Document()
