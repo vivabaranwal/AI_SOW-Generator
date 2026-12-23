@@ -1,0 +1,22 @@
+# Render Blueprint: one free web service for the API. See DEPLOY.md.
+services:
+  - type: web
+    name: ai-sow-generator-api
+    runtime: python
+    plan: free
+    region: virginia # same area as the free Pinecone region (us-east-1)
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      # sync: false means Render asks for the value and it never enters git.
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: PINECONE_API_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
