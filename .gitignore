@@ -94,7 +94,7 @@ celerybeat.pid
 
 # Environments
 # .env holds real API keys and must never be committed.
-# .env.template is the checked-in example and is intentionally NOT ignored.
+# .env.example is the checked-in example and is intentionally NOT ignored.
 .env
 .venv
 env/
@@ -107,8 +107,8 @@ venv.bak/
 credentials/
 *service-account*.json
 
-# Streamlit config
-.streamlit/
+# Streamlit secrets (config.toml and secrets.toml.example are committed)
+secrets.toml
 
 # Generated SOW exports.
 # Scoped to the sow_* prefix only: blanket *.txt / *.json rules previously
