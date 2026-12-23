@@ -29,6 +29,10 @@ Google Chat only delivers bot events to a **public HTTPS URL**. The FastAPI serv
 
 ---
 
+> **Optional feature, off by default.** Set `CHAT_BOT_ENABLED=true` or `/chat` returns 404. You need a Google Workspace account.
+>
+> **Already deployed on Render?** Skip Steps 1 and 2 and use `https://your-api.onrender.com/chat` as the webhook URL. Upload the service account key as a Render *Secret File* and set `GOOGLE_CHAT_SA_KEY` to its path, `/etc/secrets/<filename>`.
+
 ## Step 1 — Get an ngrok auth token
 
 1. Sign up free at [dashboard.ngrok.com](https://dashboard.ngrok.com/signup).
@@ -38,7 +42,10 @@ Google Chat only delivers bot events to a **public HTTPS URL**. The FastAPI serv
 ```ini
 NGROK_AUTH_TOKEN=your_token_here
 ENABLE_NGROK=true
+CHAT_BOT_ENABLED=true
 ```
+
+`pyngrok` comes with `pip install -r requirements-dev.txt`.
 
 Without a token the tunnel is heavily rate-limited and may be refused outright.
 

@@ -1,5 +1,6 @@
 import logging
 
+from app.core.config import PINECONE_API_KEY
 from app.services.embedding_service import get_embeddings
 from app.services.pinecone_service import get_pinecone_index
 
@@ -12,6 +13,10 @@ def retrieve_relevant_projects(query: str, top_k: int = 2) -> str:
     Returns an empty string if the vector store is unreachable — the pipeline is
     expected to degrade to transcript-only extraction rather than fail outright.
     """
+    if not PINECONE_API_KEY:
+        logger.warning("PINECONE_API_KEY is not set; continuing without past-project context")
+        return ""
+
     try:
         embeddings = get_embeddings()
         index = get_pinecone_index()

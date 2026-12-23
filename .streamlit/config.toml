@@ -1,0 +1,11 @@
+# Read by Streamlit Community Cloud, which starts the app from the repo root.
+[client]
+showErrorDetails = "none"  # visitors never see a traceback; it stays in the app log
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+enableXsrfProtection = true
+maxUploadSize = 1

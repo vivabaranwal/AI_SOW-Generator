@@ -11,13 +11,14 @@ asynchronously via the Chat REST API. Without that, Chat shows "not responding"
 and retries the request, re-running the whole pipeline several times.
 """
 
-from __future__ import annotations
-
 import logging
 
-from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 
+from app.core import config
 from app.core.config import GOOGLE_CHAT_ASYNC, GOOGLE_CHAT_SA_KEY
+from app.core.security import limiter
 from app.services.chat_service import (
     HELP_TEXT,
     ChatAuthError,
@@ -31,12 +32,20 @@ from app.services.sow_service import (
     MAX_TRANSCRIPT_CHARS,
     MIN_TRANSCRIPT_CHARS,
     QuotaExceededError,
+    ServiceConfigurationError,
     generate_sow,
 )
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(tags=["google-chat"])
+
+def require_chat_enabled() -> None:
+    """Hide the webhook completely unless CHAT_BOT_ENABLED=true."""
+    if not config.CHAT_BOT_ENABLED:
+        raise HTTPException(status_code=404, detail="Not Found")
+
+
+router = APIRouter(tags=["google-chat"], dependencies=[Depends(require_chat_enabled)])
 
 
 def _generate_and_post(transcript: str, space_name: str, thread_name: str | None) -> None:
@@ -57,14 +66,17 @@ def _generate_and_post(transcript: str, space_name: str, thread_name: str | None
     except QuotaExceededError as exc:
         logger.warning("Async SOW generation hit the Gemini quota")
         message = build_text_response(f"🚦 {exc}")
-    except Exception as exc:
+    except ServiceConfigurationError as exc:
+        message = build_text_response(str(exc))
+    except Exception:
         logger.exception("Async SOW generation failed")
-        message = build_text_response(f"Sorry — SOW generation failed: {exc}")
+        message = build_text_response("Sorry — SOW generation failed. Please try again.")
 
     post_message_to_space(space_name, message, thread_name)
 
 
 @router.post("/chat")
+@limiter.limit(lambda: config.RATE_LIMIT_CHAT)
 async def google_chat_webhook(
     request: Request,
     background_tasks: BackgroundTasks,
@@ -77,7 +89,8 @@ async def google_chat_webhook(
     are reported as chat messages rather than status codes.
     """
     try:
-        verify_chat_request(authorization)
+        # Fetches Google's certificates, so keep it off the event loop.
+        await run_in_threadpool(verify_chat_request, authorization)
     except ChatAuthError as exc:
         logger.warning("Rejected unverified Google Chat request: %s", exc)
         # 401, not a chat reply: an unverified caller is not a real Chat user,
@@ -87,6 +100,8 @@ async def google_chat_webhook(
     try:
         event = await request.json()
     except Exception:
+        event = None
+    if not isinstance(event, dict):
         return build_text_response("Could not read that request.")
 
     event_type = event.get("type")
@@ -141,10 +156,12 @@ async def google_chat_webhook(
         "Set GOOGLE_CHAT_SA_KEY to enable async delivery."
     )
     try:
-        result = generate_sow(transcript)
-    except Exception as exc:
+        result = await run_in_threadpool(generate_sow, transcript)
+    except (QuotaExceededError, ServiceConfigurationError) as exc:
+        return build_text_response(str(exc))
+    except Exception:
         logger.exception("SOW generation failed for Google Chat request")
-        return build_text_response(f"Sorry — SOW generation failed: {exc}")
+        return build_text_response("Sorry — SOW generation failed. Please try again.")
 
     return build_sow_card(
         sow=result["data"],

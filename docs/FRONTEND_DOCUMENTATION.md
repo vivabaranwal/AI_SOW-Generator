@@ -84,7 +84,7 @@ Displays the company branding at the top. Formatted as an elevated banner contai
 ### 2. Collapsible Left Sidebar Panel
 Serves as the main control center:
 - **Theme Selection**: Toggle buttons (☀️ Light / 🌙 Dark) to switch styling.
-- **API Setup**: Input field to set the target FastAPI URL (e.g. `http://127.0.0.1:8000`).
+- **Advanced** (collapsed): the backend URL. Editable only when `BACKEND_API_URL` is not set, so visitors to a public deployment cannot redirect it.
 - **Health Check Engine**: Auto-checks server status on load and features a 30-second TTL cache for status verification.
 - **Status Box**: Summarizes project generation states and prints generation timestamps.
 
@@ -144,7 +144,7 @@ All endpoints are queried using Python's `requests` package:
 | Empty Input | Warning | `⚠️ Transcript cannot be empty. Please provide a transcript to generate SOW.` |
 | Length < 50 | Warning | `⚠️ Transcript is too short. Please provide at least 50 characters.` |
 | Length > 10000 | Warning | `⚠️ Transcript is too long. Please keep it under 10,000 characters.` |
-| Port Closed / Backend Down | Error | `🔌 Connection Error: Cannot reach the backend at {url}. Please check if it's running.` |
-| Network Timeout | Error | `⏱️ Request timed out. The backend took too long to respond. Please try again.` |
-| API 4xx/5xx | Error | `❌ Backend Error (HTTP {status_code}): {detail_message}` |
+| Port Closed / Backend Down | Error | `🔌 Cannot reach the server. Please try again in a minute.` |
+| Network Timeout | Error | `⏱️ Request timed out after 5 minutes. Please try again.` |
+| API 4xx/5xx | Error | `❌ {detail_message} (HTTP {status_code})` |
 | Unknown Failures | Error | `❌ Unexpected Error: {error_details}` |

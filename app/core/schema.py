@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import List, Literal, Optional
+from typing import Annotated, List, Literal, Optional
 
 
 # ── Validator models ──────────────────────────────────────────────────────────
@@ -194,3 +194,72 @@ class SOWExtraction(BaseModel):
         default=None,
         description="One paragraph introducing the schedule and its phasing.",
     )
+
+
+# ── Export request model ──────────────────────────────────────────────────────
+# What POST /api/sow-docx accepts. Same shape as SOWExtraction, but every field is
+# optional and bounded, because this comes from a visitor rather than the model.
+
+ShortText = Annotated[str, Field(max_length=500)]
+LongText = Annotated[str, Field(max_length=20_000)]
+Line = Annotated[str, Field(max_length=4_000)]
+Lines = Annotated[List[Line], Field(max_length=100)]
+
+
+class _StageIn(BaseModel):
+    stage_name: ShortText = ""
+    description: Line = ""
+
+
+class _PhaseIn(BaseModel):
+    phase_name: ShortText = ""
+    description: Line = ""
+    estimated_duration: ShortText = ""
+    stage_timeline: List[_StageIn] = Field(default=[], max_length=30)
+
+
+class _WorkstreamIn(BaseModel):
+    workstream: ShortText = ""
+    activities: Lines = []
+    deliverables: Lines = []
+
+
+class _DependencyIn(BaseModel):
+    dependency: Line = ""
+    responsibility: ShortText = "Client"
+    impact_if_delayed: Line = ""
+
+
+class _RiskIn(BaseModel):
+    risk: Line = ""
+    potential_impact: Line = ""
+    mitigation_strategy: Line = ""
+    owner: ShortText = ""
+
+
+class _RoleIn(BaseModel):
+    role: ShortText = ""
+    responsibilities: Line = ""
+
+
+class _ExclusionsIn(BaseModel):
+    phase_name: ShortText = ""
+    exclusions: Lines = []
+
+
+class SOWDocument(BaseModel):
+    project_name: ShortText
+    client_name: ShortText = "CLIENT"
+    domain: ShortText = "N/A"
+    project_background: LongText = ""
+    project_approach: LongText = ""
+    delivery_stages: List[_StageIn] = Field(default=[], max_length=30)
+    phases: List[_PhaseIn] = Field(default=[], max_length=30)
+    workstream_deliverables: List[_WorkstreamIn] = Field(default=[], max_length=30)
+    assumptions: Lines = []
+    tech_stack: Lines = []
+    team_structure: List[_RoleIn] = Field(default=[], max_length=50)
+    dependencies: List[_DependencyIn] = Field(default=[], max_length=50)
+    risks: List[_RiskIn] = Field(default=[], max_length=50)
+    out_of_scope: List[_ExclusionsIn] = Field(default=[], max_length=30)
+    project_schedule_note: Optional[LongText] = None

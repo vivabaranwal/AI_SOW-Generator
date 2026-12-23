@@ -1,0 +1,17 @@
+# Direct dependencies of the API. After editing, regenerate the pinned file with:
+#   uv pip compile --universal --python-version 3.11 requirements.in -o requirements.txt
+fastapi
+uvicorn[standard]
+slowapi
+langgraph
+langchain-core
+langchain-google-genai
+google-genai
+pinecone
+pydantic
+python-docx
+python-dotenv
+# Google Chat bot (optional feature; imported only when it is used)
+google-auth
+google-api-python-client
+requests
