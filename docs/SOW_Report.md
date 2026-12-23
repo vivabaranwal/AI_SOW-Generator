@@ -169,7 +169,7 @@ The repository is organized following clean Python software engineering patterns
 ```
 c:/Users/Viva/aiSOW/
 ├── .env                              # Environment credentials & API keys (gitignored)
-├── .env.template                     # Template for environment configuration
+├── .env.example                      # Template for environment configuration
 ├── .gitignore                        # Global ignore patterns for Git
 ├── LICENSE                           # Project MIT License details
 ├── requirements.txt                  # Full Python package dependencies

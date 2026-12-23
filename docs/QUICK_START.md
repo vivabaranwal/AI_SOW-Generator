@@ -19,14 +19,14 @@ python -m venv venv
 venv\Scripts\activate               # Windows
 # source venv/bin/activate          # macOS / Linux
 
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 ```
 
 ## 2. Add your credentials
 
 ```bash
-copy .env.template .env             # Windows
-# cp .env.template .env             # macOS / Linux
+copy .env.example .env             # Windows
+# cp .env.example .env             # macOS / Linux
 ```
 
 Open `.env` and fill in:
@@ -36,19 +36,9 @@ GEMINI_API_KEY=your_key_here
 PINECONE_API_KEY=your_key_here
 ```
 
-## 3. Seed the vector store
+## 3. Vector store
 
-```bash
-python -m data.seed
-```
-
-Confirm it worked:
-
-```bash
-python -m scripts.check_retrieval
-```
-
-You should see three matching past projects with similarity scores.
+Nothing to do: the API creates and fills the index on first start. To seed by hand, run `python -m data.seed`; to test retrieval, run `python -m scripts.check_retrieval`.
 
 ## 4. Start the backend
 
@@ -56,9 +46,7 @@ You should see three matching past projects with similarity scores.
 python -m scripts.run_api
 ```
 
-→ API at `http://127.0.0.1:8000` · interactive docs at `/docs`
-
-> Don't add `--reload`. The ngrok tunnel is opened during startup, and a reload tears it down and issues a different public URL. Set `ENABLE_NGROK=false` in `.env` if you only need local access.
+→ API at `http://127.0.0.1:8000` · status at `/api/status` · interactive docs at `/docs` when `ENABLE_DOCS=true`
 
 ## 5. Start the frontend
 
@@ -80,7 +68,7 @@ Paste one of the bundled sample transcripts into the UI:
 data/transcripts/transcript_1.txt
 ```
 
-A generated SOW should appear within a few seconds, led by a green **Validated** banner.
+Or click a **Load sample** button. A SOW should appear in a minute or two, with the validator's verdict at the top.
 
 Run the test suite too — it's fully mocked, so it needs no API keys and makes no network calls:
 
@@ -95,6 +83,6 @@ python -m pytest tests -q
 | Symptom | Fix |
 |---|---|
 | `Missing required environment variables` | `GEMINI_API_KEY` or `PINECONE_API_KEY` is empty in `.env` |
-| Frontend shows a connection error | The backend isn't running, or `BACKEND_API_URL` points at the wrong port |
-| SOW sections come back sparse | The Pinecone index is empty — run `python -m data.seed` |
+| Frontend shows a connection error | The backend isn't running, or the backend URL (sidebar → Advanced) points at the wrong port |
+| SOW sections come back sparse | The Pinecone index may be empty — check `/api/status`, or run `python -m data.seed` |
 | `No module named app` | Run commands from the project root with the venv activated |
