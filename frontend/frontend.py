@@ -7,16 +7,29 @@ ROOT_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, ".."))
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
-import streamlit as st
-import requests
+import html
 import json
 import time
 from datetime import datetime
-from typing import Dict, Any
+from typing import Any, Dict
+from urllib.parse import urlsplit
+
+import requests
+import streamlit as st
+
 from app.services.document_service import generate_docx_sow, generate_plaintext_sow
 
 LOGO_PATH = os.path.join(SCRIPT_DIR, "../assets/brainvire_logo.png")
 ICON_PATH = os.path.join(SCRIPT_DIR, "../assets/brainvire_icon.png")
+
+SAMPLES = {
+    "Shopify B2B": "transcript_1.txt",
+    "HR portal": "transcript_2.txt",
+    "Event tickets": "transcript_3.txt",
+}
+MIN_CHARS, MAX_CHARS = 50, 10_000
+WAKE_SECONDS = 90
+LOCAL_BACKEND = "http://127.0.0.1:8000"
 
 st.set_page_config(
     page_title="AI SOW Generator | Brainvire",
@@ -25,10 +38,30 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+
+def configured_backend_url() -> str:
+    """BACKEND_API_URL from Streamlit secrets, then the environment, else ""."""
+    try:
+        url = str(st.secrets["BACKEND_API_URL"])
+    except (KeyError, FileNotFoundError):  # no such key, or no secrets file
+        url = os.getenv("BACKEND_API_URL", "")
+    url = url.strip().rstrip("/")
+    if not url:
+        return ""
+    if "://" not in url:
+        url = f"https://{url}"
+    # A hosted backend is always HTTPS; a redirect would also turn POST into GET.
+    if url.startswith("http://") and urlsplit(url).hostname not in {"localhost", "127.0.0.1"}:
+        url = "https://" + url[len("http://"):]
+    return url
+
+
+CONFIGURED_BACKEND = configured_backend_url()
+
 if "theme" not in st.session_state:
     st.session_state.theme = "light"
 if "api_url" not in st.session_state:
-    st.session_state.api_url = "http://127.0.0.1:8000"
+    st.session_state.api_url = CONFIGURED_BACKEND or LOCAL_BACKEND
 if "generated_sow" not in st.session_state:
     st.session_state.generated_sow = None
 if "sow_counter" not in st.session_state:
@@ -37,6 +70,10 @@ if "last_sow_time" not in st.session_state:
     st.session_state.last_sow_time = ""
 if "validation_error" not in st.session_state:
     st.session_state.validation_error = None
+if "transcript" not in st.session_state:
+    st.session_state.transcript = ""
+if "backend_ready" not in st.session_state:
+    st.session_state.backend_ready = False
 if "last_error" not in st.session_state:
     st.session_state.last_error = None
 
@@ -415,26 +452,6 @@ def inject_css():
         margin-bottom: 0.4rem;
     }}
 
-    /* JSON copy button */
-    .custom-copy-btn {{
-        font-family: 'Inter', sans-serif;
-        font-size: 12.5px;
-        font-weight: 500;
-        background: var(--surface-2);
-        color: var(--text-sub);
-        border: 1px solid var(--border);
-        padding: 7px 14px;
-        border-radius: var(--radius-sm);
-        cursor: pointer;
-        margin-top: 10px;
-        transition: all var(--transition);
-    }}
-    .custom-copy-btn:hover {{
-        background: var(--accent-dim);
-        border-color: var(--accent);
-        color: var(--accent);
-    }}
-
     /* Download buttons — ensure text is always readable */
     [data-testid="stDownloadButton"] button {{
         font-family: 'Inter', sans-serif !important;
@@ -473,7 +490,7 @@ def render_header():
             <h1 class="page-header-title">Statement of Work Generator</h1>
             <p class="page-header-sub">
                 Paste a client meeting transcript and generate a structured,
-                enterprise-ready SOW in seconds.
+                fact-checked SOW in a minute or two.
             </p>
         </div>
         """,
@@ -482,16 +499,60 @@ def render_header():
 
 def check_health(url):
     try:
-        res = requests.get(url, timeout=5.0)
-        return res.status_code == 200
-    except:
+        res = requests.get(f"{url.rstrip('/')}/health", timeout=10.0)
+        # Read the body too: while a free Render service wakes up, its proxy can
+        # answer 200 with a placeholder HTML page.
+        return res.status_code == 200 and res.json().get("status") == "healthy"
+    except (requests.RequestException, ValueError):
         return False
+
+
+def wait_for_backend(url) -> bool:
+    """Poll the API for up to WAKE_SECONDS, telling the visitor why they wait."""
+    if st.session_state.backend_ready:
+        return True
+    deadline = time.monotonic() + WAKE_SECONDS
+    with st.spinner("Waking up the server, this can take up to a minute on the free tier"):
+        while True:
+            if check_health(url):
+                st.session_state.backend_ready = True
+                return True
+            if time.monotonic() >= deadline:
+                return False
+            time.sleep(3)
+
+
+@st.cache_data(ttl=15, show_spinner=False)
+def fetch_status(url) -> dict:
+    try:
+        res = requests.get(f"{url.rstrip('/')}/api/status", timeout=10.0)
+        return res.json() if res.status_code == 200 else {}
+    except (requests.RequestException, ValueError):
+        return {}
+
+
+def render_setup_notices(status: dict):
+    """Say what is missing on the server, before the visitor hits an error."""
+    keys = status.get("keys") or {}
+    if keys.get("GEMINI_API_KEY") is False:
+        st.error("The server has no GEMINI_API_KEY yet, so it cannot generate a SOW. "
+                 "Add it to the API service's environment variables.")
+    seeding = (status.get("seeding") or {}).get("state")
+    if keys.get("PINECONE_API_KEY") is False:
+        st.warning("The server has no PINECONE_API_KEY, so SOWs are drafted from the "
+                   "transcript alone, without past projects.")
+    elif seeding == "running":
+        st.info("Past projects are still loading. SOWs generated in the next minute may "
+                "rely on the transcript alone.")
+    elif seeding == "failed":
+        st.warning("Past projects could not be loaded, so SOWs may rely on the transcript alone.")
+
 
 def render_sidebar():
     with st.sidebar:
         # Brand block — logo image from assets path
         if os.path.exists(LOGO_PATH):
-            st.image(LOGO_PATH, use_container_width=True)
+            st.image(LOGO_PATH, width="stretch")
         else:
             st.markdown("<div class='sb-brand-text'>Brainvire</div>", unsafe_allow_html=True)
             
@@ -504,29 +565,37 @@ def render_sidebar():
         st.markdown('<div class="sb-section-label">Appearance</div>', unsafe_allow_html=True)
         theme_col1, theme_col2 = st.columns(2)
         with theme_col1:
-            if st.button("Light", use_container_width=True):
+            if st.button("Light", width="stretch"):
                 st.session_state.theme = "light"
                 st.rerun()
         with theme_col2:
-            if st.button("Dark", use_container_width=True):
+            if st.button("Dark", width="stretch"):
                 st.session_state.theme = "dark"
                 st.rerun()
 
-        # API config
-        st.markdown('<div class="sb-section-label">Backend</div>', unsafe_allow_html=True)
-        st.session_state.api_url = st.text_input(
-            "Endpoint URL",
-            value=st.session_state.api_url,
-            label_visibility="visible"
-        )
+        with st.expander("Advanced", expanded=False):
+            # A public deployment pins the URL: letting visitors edit it would let
+            # them make this server send requests to any address they choose.
+            url = st.text_input(
+                "Backend URL",
+                value=st.session_state.api_url,
+                disabled=bool(CONFIGURED_BACKEND),
+                help="Set by BACKEND_API_URL." if CONFIGURED_BACKEND else None,
+            )
+            if not CONFIGURED_BACKEND and url != st.session_state.api_url:
+                st.session_state.api_url = url
+                st.session_state.backend_ready = False
 
-        if st.button("Check Health", use_container_width=True):
-            if check_health(st.session_state.api_url):
-                st.success("API is reachable")
-            else:
-                st.error("Cannot reach API")
+            if st.button("Check Health", width="stretch"):
+                if check_health(st.session_state.api_url):
+                    st.success("API is reachable")
+                else:
+                    st.error("Cannot reach API")
 
-        # Status
+
+def render_session_stats():
+    """Drawn last, so a SOW generated in this run is already counted."""
+    with st.sidebar:
         st.markdown('<div class="sb-section-label">Session</div>', unsafe_allow_html=True)
         last_time = st.session_state.last_sow_time if st.session_state.last_sow_time else "—"
         st.markdown(
@@ -565,6 +634,7 @@ def extract_sow_details(response_json: Dict[str, Any]) -> Dict[str, Any]:
         for p in phases_raw:
             if isinstance(p, dict):
                 phases.append({
+                    **p,
                     "phase_name": p.get("phase_name", ""),
                     "description": p.get("description", ""),
                     "estimated_duration": p.get("estimated_duration", ""),
@@ -601,32 +671,43 @@ def call_generate_sow_api(transcript, api_url):
     try:
         # Generation runs two LLM calls and regularly exceeds 60s on long
         # transcripts, so the client must wait longer than the pipeline takes.
-        res = requests.post(url, json={"transcript": transcript}, timeout=180.0)
+        res = requests.post(url, json={"transcript": transcript}, timeout=300.0)
         if res.status_code == 200:
             return res.json()
 
         try:
-            err = res.json().get("detail", "Backend error")
-        except Exception:
-            err = res.text
+            body = res.json()
+            err, code = body.get("detail", ""), body.get("code", "")
+        except (ValueError, AttributeError):  # an HTML error page from the host's proxy
+            err, code = "The server did not answer properly. Please try again in a minute.", ""
 
-        if res.status_code == 429:
+        if code == "quota_exceeded":
             # Quota exhaustion is not a bug — say so plainly.
-            st.session_state.last_error = f"🚦 Gemini API quota reached\n\n{err}"
+            st.session_state.last_error = f"🚦 **Gemini API quota reached**\n\n{err}"
+        elif res.status_code == 429:
+            st.session_state.last_error = f"🚦 **Slow down a little**\n\n{err}"
+        elif code == "not_configured":
+            st.session_state.last_error = f"🔧 **The server is not set up yet**\n\n{err}"
         else:
-            st.session_state.last_error = f"❌ Backend Error (HTTP {res.status_code}): {err}"
+            st.session_state.last_error = f"❌ {err} (HTTP {res.status_code})"
     except requests.exceptions.Timeout:
         st.session_state.last_error = (
-            "⏱️ Request timed out after 3 minutes. The backend is still running — "
-            "check the server log to see whether generation completed."
+            "⏱️ Request timed out after 5 minutes. Please try again."
         )
     except requests.exceptions.ConnectionError:
-        st.session_state.last_error = f"🔌 Connection Error: Cannot reach the backend at {api_url}. Please check if it's running."
-    except Exception as e:
-        st.session_state.last_error = f"❌ Unexpected Error: {str(e)}"
+        st.session_state.backend_ready = False  # it may have gone back to sleep
+        st.session_state.last_error = "🔌 Cannot reach the server. Please try again in a minute."
+    except (requests.RequestException, ValueError):
+        st.session_state.last_error = "❌ The server sent an unreadable answer. Please try again."
     return None
 
+def esc(value) -> str:
+    """Escape model or visitor text before it goes into any HTML string."""
+    return html.escape(str(value)).replace("\n", "<br/>")
+
+
 def make_detail_card(title, content):
+    """Build a card. *content* must already be escaped HTML."""
     return f"""
     <div class="sow-card">
         <div class="sow-card-title">{title}</div>
@@ -637,31 +718,37 @@ def make_detail_card(title, content):
 def _item_to_html(x):
     """Render a list entry that may be a plain string or a structured row."""
     if not isinstance(x, dict):
-        return str(x)
+        return esc(x)
+
+    def f(key, default=""):
+        return esc(x.get(key) or default)
 
     # Team role
     if "role" in x:
-        return f"<strong>{x.get('role','')}</strong> — {x.get('responsibilities','')}"
+        return f"<strong>{f('role')}</strong> — {f('responsibilities')}"
     # Dependency
     if "dependency" in x:
         return (
-            f"<strong>{x.get('dependency','')}</strong><br/>"
-            f"<em>{x.get('responsibility','Client')}</em> · "
-            f"{x.get('impact_if_delayed','')}"
+            f"<strong>{f('dependency')}</strong><br/>"
+            f"<em>{f('responsibility', 'Client')}</em> · {f('impact_if_delayed')}"
         )
     # Risk
     if "risk" in x:
         return (
-            f"<strong>{x.get('risk','')}</strong><br/>"
-            f"Impact: {x.get('potential_impact','')}<br/>"
-            f"Mitigation: {x.get('mitigation_strategy','')}<br/>"
-            f"<em>Owner: {x.get('owner','')}</em>"
+            f"<strong>{f('risk')}</strong><br/>"
+            f"Impact: {f('potential_impact')}<br/>"
+            f"Mitigation: {f('mitigation_strategy')}<br/>"
+            f"<em>Owner: {f('owner')}</em>"
         )
+    # Workstream
+    if "workstream" in x:
+        inner = "".join(f"<li>{esc(d)}</li>" for d in x.get("deliverables") or [])
+        return f"<strong>{f('workstream')}</strong><ul>{inner}</ul>"
     # Out-of-scope group
     if "phase_name" in x and "exclusions" in x:
-        inner = "".join(f"<li>{e}</li>" for e in x.get("exclusions", []))
-        return f"<strong>{x['phase_name']}</strong><ul>{inner}</ul>"
-    return str(x)
+        inner = "".join(f"<li>{esc(e)}</li>" for e in x.get("exclusions") or [])
+        return f"<strong>{f('phase_name')}</strong><ul>{inner}</ul>"
+    return esc(x)
 
 
 def format_list_html(items):
@@ -673,105 +760,95 @@ def format_list_html(items):
 def format_phases_html(phases):
     if not phases:
         return "None"
-    html = ""
+    out = ""
     for p in phases:
-        html += f"""
+        out += f"""
         <div style="margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
-            <strong>{p.get('phase_name', 'Phase')} ({p.get('estimated_duration', 'TBD')})</strong><br/>
-            {p.get('description', '')}
+            <strong>{esc(p.get('phase_name') or 'Phase')} ({esc(p.get('estimated_duration') or 'TBD')})</strong><br/>
+            {esc(p.get('description', ''))}
         </div>
         """
-    return html
+    return out
 
 def render_validation_banner(response_json: Dict[str, Any]):
     """Surface the validator agent's verdict above the generated SOW.
 
     A SOW that failed fact-checking must never look the same as one that passed.
     """
-    if not isinstance(response_json, dict):
-        return
-
     passed = response_json.get("validation_passed")
     notes = response_json.get("validation_notes") or ""
-    issues = response_json.get("validation_issues") or []
-    skipped = response_json.get("validation_skipped")
+    issues = [i for i in response_json.get("validation_issues") or [] if isinstance(i, dict)]
 
-    if skipped:
+    if response_json.get("validation_skipped") or passed is None:
         st.warning(
-            "**Not fact-checked** — the validator agent failed to run, so this SOW "
-            "has not been verified against the transcript. Review it manually.\n\n"
-            f"{notes}"
+            "**Not fact-checked** — the validator could not review this SOW. "
+            "Check it yourself before sending it to a client."
         )
-    elif passed is False:
+        if notes:
+            st.html(make_detail_card("WHY", esc(notes)))
+        return
+
+    if passed:
+        extra = f" {len(issues)} minor note(s) below." if issues else ""
+        st.success(f"**Passed fact-check** — no critical grounding issues found.{extra}")
+    else:
         st.error(
-            "**Validation failed** — the validator agent found claims that are not "
-            "grounded in the transcript or past projects. Do not send this to a client "
-            "without review."
+            f"**Flagged** — the validator found {len(issues)} issue(s), including claims "
+            "that are not in the transcript or past projects. Do not send this to a "
+            "client without review."
         )
-    elif passed is True:
-        st.success("**Validated** — no critical grounding issues found.")
 
     if issues:
-        with st.expander(f"Validator findings ({len(issues)})", expanded=passed is False):
-            for issue in issues:
-                if not isinstance(issue, dict):
-                    st.markdown(f"- {issue}")
-                    continue
-                severity = issue.get("severity", "MINOR")
-                marker = "🛑" if severity == "CRITICAL" else "⚠️"
-                st.markdown(
-                    f"{marker} **{severity} · {issue.get('criterion', '')}** — "
-                    f"`{issue.get('field', '')}`  \n{issue.get('detail', '')}"
-                )
-    elif notes and passed is True:
-        with st.expander("Validator report", expanded=False):
-            st.markdown(notes)
+        rows = "".join(
+            f"<li class='sow-list-item'>{'🛑' if i.get('severity') == 'CRITICAL' else '⚠️'} "
+            f"<strong>{esc(i.get('severity', 'MINOR'))} · {esc(i.get('criterion', ''))}</strong> "
+            f"in <code>{esc(i.get('field', ''))}</code><br/>{esc(i.get('detail', ''))}</li>"
+            for i in issues
+        )
+        st.html(make_detail_card("VALIDATOR FINDINGS", f"<ul>{rows}</ul>"))
+    elif notes:
+        st.html(make_detail_card("VALIDATOR REPORT", esc(notes)))
 
 
 def render_output_section():
     if not st.session_state.generated_sow:
         return
-        
+
     sow_data = extract_sow_details(st.session_state.generated_sow)
 
     render_validation_banner(st.session_state.generated_sow)
 
     col1, col2 = st.columns(2)
     with col1:
-        st.markdown(make_detail_card("PROJECT NAME", sow_data["project_name"]), unsafe_allow_html=True)
+        st.html(make_detail_card("PROJECT NAME", esc(sow_data["project_name"])))
     with col2:
-        st.markdown(make_detail_card("DOMAIN", sow_data["domain"]), unsafe_allow_html=True)
+        st.html(make_detail_card("DOMAIN", esc(sow_data["domain"])))
         
     if sow_data.get("project_background"):
-        st.markdown(make_detail_card("PROJECT BACKGROUND", sow_data["project_background"]), unsafe_allow_html=True)
+        st.html(make_detail_card("PROJECT BACKGROUND", esc(sow_data["project_background"])))
         
     if sow_data.get("phases"):
-        st.markdown(make_detail_card("IMPLEMENTATION PHASES", format_phases_html(sow_data["phases"])), unsafe_allow_html=True)
+        st.html(make_detail_card("IMPLEMENTATION PHASES", format_phases_html(sow_data["phases"])))
         
     col_a, col_b = st.columns(2)
     with col_a:
-        st.markdown(make_detail_card("DELIVERABLES", format_list_html(sow_data["deliverables"])), unsafe_allow_html=True)
-        st.markdown(make_detail_card("OUT OF SCOPE", format_list_html(sow_data["out_of_scope"])), unsafe_allow_html=True)
-        st.markdown(make_detail_card("TEAM STRUCTURE", format_list_html(sow_data["team_structure"])), unsafe_allow_html=True)
+        st.html(make_detail_card("DELIVERABLES", format_list_html(sow_data["deliverables"] or sow_data.get("workstream_deliverables"))))
+        st.html(make_detail_card("OUT OF SCOPE", format_list_html(sow_data["out_of_scope"])))
+        st.html(make_detail_card("TEAM STRUCTURE", format_list_html(sow_data["team_structure"])))
         
     with col_b:
-        st.markdown(make_detail_card("TECH STACK", format_list_html(sow_data["tech_stack"])), unsafe_allow_html=True)
-        st.markdown(make_detail_card("ASSUMPTIONS", format_list_html(sow_data["assumptions"])), unsafe_allow_html=True)
-        st.markdown(make_detail_card("DEPENDENCIES", format_list_html(sow_data["dependencies"])), unsafe_allow_html=True)
-        st.markdown(make_detail_card("RISKS", format_list_html(sow_data["risks"])), unsafe_allow_html=True)
+        st.html(make_detail_card("TECH STACK", format_list_html(sow_data["tech_stack"])))
+        st.html(make_detail_card("ASSUMPTIONS", format_list_html(sow_data["assumptions"])))
+        st.html(make_detail_card("DEPENDENCIES", format_list_html(sow_data["dependencies"])))
+        st.html(make_detail_card("RISKS", format_list_html(sow_data["risks"])))
         
     # Serialized once here so the export buttons below do not depend on the
     # expander block having executed.
     raw_json = json.dumps(st.session_state.generated_sow, indent=2)
 
-    # JSON Expander & Copy Button
     with st.expander("Raw API Response", expanded=False):
-        st.markdown(f"""
-        <textarea id="json-clipboard-buffer" style="position: absolute; left: -9999px;">{raw_json}</textarea>
-        <button onclick="navigator.clipboard.writeText(document.getElementById('json-clipboard-buffer').value)" class="custom-copy-btn">📋 Copy JSON Response</button>
-        """, unsafe_allow_html=True)
         st.code(raw_json, language="json")
-        
+
     st.divider()
     st.subheader("Export Artifacts")
     dl_col1, dl_col2, dl_col3 = st.columns(3)
@@ -783,7 +860,7 @@ def render_output_section():
             data=raw_json,
             file_name=f"sow_{timestamp}.json",
             mime="application/json",
-            use_container_width=True
+            width="stretch"
         )
     with dl_col2:
         st.download_button(
@@ -791,7 +868,7 @@ def render_output_section():
             data=generate_plaintext_sow(sow_data),
             file_name=f"sow_{timestamp}.txt",
             mime="text/plain",
-            use_container_width=True
+            width="stretch"
         )
     with dl_col3:
         st.download_button(
@@ -799,74 +876,95 @@ def render_output_section():
             data=generate_docx_sow(sow_data),
             file_name=f"sow_{timestamp}.docx",
             mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-            use_container_width=True
+            width="stretch"
         )
+
+def load_sample(filename: str):
+    with open(os.path.join(ROOT_DIR, "data", "transcripts", filename), encoding="utf-8") as fh:
+        st.session_state.transcript = fh.read().strip()
+
+
+def reset():
+    st.session_state.transcript = ""
+    st.session_state.generated_sow = None
+    st.session_state.last_error = None
+    st.session_state.validation_error = None
+
 
 def main():
     inject_css()
     render_header()
     render_sidebar()
 
+    if not wait_for_backend(st.session_state.api_url):
+        st.error("The server did not wake up in time. It may still be starting.")
+        st.button("Try again", type="primary")  # a click reruns the page and polls again
+        render_output_section()
+        render_session_stats()
+        return
+
+    render_setup_notices(fetch_status(st.session_state.api_url))
+
     # Transcript section
-    st.markdown(
+    st.html(
         """
         <div class="transcript-section">
             <span class="transcript-label">Client Meeting Transcript</span>
             <span class="transcript-hint">
-                Paste the full meeting or discovery call transcript.
+                Paste the full meeting or discovery call transcript, or load a sample transcript.
                 Minimum 50 characters, maximum 10,000.
             </span>
         </div>
-        """,
-        unsafe_allow_html=True
+        """
     )
-    transcript = st.text_area(
+    for col, (label, filename) in zip(st.columns(len(SAMPLES)), SAMPLES.items()):
+        col.button(f"Load sample: {label}", on_click=load_sample, args=(filename,), width="stretch")
+
+    st.text_area(
         "Client Transcript",
+        key="transcript",
         height=240,
+        max_chars=MAX_CHARS,
         placeholder="Developer: We need an ecommerce platform with B2B and B2C portals...\nClient: Yes, and it needs to integrate with our NetSuite ERP...",
         label_visibility="collapsed"
     )
+    transcript = st.session_state.transcript.strip()
 
     btn_col1, btn_col2 = st.columns([5, 1])
     with btn_col1:
-        generate = st.button("Generate SOW", type="primary", use_container_width=True)
+        generate = st.button("Generate SOW", type="primary", width="stretch")
     with btn_col2:
-        clear = st.button("Reset", type="secondary", use_container_width=True)
-        
-    if clear:
-        st.session_state.generated_sow = None
-        st.session_state.last_error = None
-        st.session_state.validation_error = None
-        st.rerun()
-        
+        st.button("Reset", type="secondary", on_click=reset, width="stretch")
+
     if generate:
         st.session_state.validation_error = None
         st.session_state.last_error = None
-        
-        if not transcript.strip():
-            st.session_state.validation_error = "⚠️ Transcript cannot be empty. Please provide a transcript to generate SOW."
-        elif len(transcript) < 50:
-            st.session_state.validation_error = "⚠️ Transcript is too short. Please provide at least 50 characters."
-        elif len(transcript) > 10000:
-            st.session_state.validation_error = "⚠️ Transcript is too long. Please keep it under 10,000 characters."
+
+        if not transcript:
+            st.session_state.validation_error = "⚠️ Transcript cannot be empty. Paste one or load a sample."
+        elif len(transcript) < MIN_CHARS:
+            st.session_state.validation_error = f"⚠️ Transcript is too short. Please provide at least {MIN_CHARS} characters."
         else:
-            with st.spinner("⏳ Generating SOW..."):
+            # Drop the old result so a failure is never shown next to a stale SOW.
+            st.session_state.generated_sow = None
+            with st.spinner("⏳ Drafting the SOW and fact-checking it. This usually takes one to two minutes."):
                 resp = call_generate_sow_api(transcript, st.session_state.api_url)
-                if resp:
-                    st.session_state.generated_sow = resp
-                    st.session_state.sow_counter += 1
-                    st.session_state.last_sow_time = datetime.now().strftime("%H:%M:%S")
-                    # Only celebrate a SOW that actually passed fact-checking.
-                    if resp.get("validation_passed") and not resp.get("validation_skipped"):
-                        st.balloons()
-                    
+            if resp:
+                st.session_state.generated_sow = resp
+                st.session_state.sow_counter += 1
+                st.session_state.last_sow_time = datetime.now().strftime("%H:%M:%S")
+                # Only celebrate a SOW that actually passed fact-checking.
+                if resp.get("validation_passed") and not resp.get("validation_skipped"):
+                    st.balloons()
+
     if st.session_state.validation_error:
         st.warning(st.session_state.validation_error)
-        
+
     if st.session_state.last_error:
         st.error(st.session_state.last_error)
-        
+
     render_output_section()
+    render_session_stats()
 
 if __name__ == "__main__":
     main()
