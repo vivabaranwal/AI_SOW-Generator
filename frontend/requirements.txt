@@ -1,0 +1,5 @@
+# Only what frontend/frontend.py imports. Streamlit Community Cloud installs this
+# file because it sits next to the app's main file.
+python-docx==1.2.0
+requests==2.34.2
+streamlit==1.69.0
